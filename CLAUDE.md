@@ -102,6 +102,8 @@ docker compose exec api php artisan migrate  # migrations
 docker compose exec api php artisan migrate:fresh --seed  # recria banco com dados de demonstração
 docker compose exec api composer require x   # dependências PHP
 docker compose exec frontend npm install x   # dependências JS
+docker compose exec api vendor/bin/pint --test                        # estilo (Pint)
+docker compose exec api vendor/bin/phpstan analyse --memory-limit=1G  # Larastan (nível 6)
 docker compose exec frontend npm test        # testes do frontend (Vitest)
 docker compose exec frontend sh -c "npx tsc -b && npm run lint"  # tipos e lint
 docker compose logs -f fila                  # acompanha o worker da fila
@@ -110,6 +112,12 @@ docker compose restart fila                  # obrigatório após alterar Jobs
 docker compose --profile woocommerce up -d   # loja WooCommerce de demonstração (porta 8081)
 docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido [CUPOM]  # pedido de teste
 ```
+
+## Integração contínua
+
+`.github/workflows/integracao-continua.yml` (PRs e push na `main`): backend com Pint, Larastan
+e testes no MySQL 8.4; frontend com build, oxlint e Vitest. Rode o mesmo localmente antes de
+abrir PR. Ver `docs/decisoes/015`.
 
 ## Arquitetura do ambiente
 

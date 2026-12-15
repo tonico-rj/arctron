@@ -10,10 +10,21 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Valores monetários são sempre positivos. valor_final é calculado pelo banco
  * (valor_total - valor_desconto) e por isso não é preenchível.
+ *
+ * @property int $id
+ * @property string $codigo_referencia
+ * @property int $cliente_id
+ * @property string $valor_total
+ * @property string $valor_desconto
+ * @property string $valor_final
+ * @property Carbon $data_compra
+ * @property string|null $observacoes
+ * @property OrigemCompra $origem
  */
 #[Fillable([
     'codigo_referencia',

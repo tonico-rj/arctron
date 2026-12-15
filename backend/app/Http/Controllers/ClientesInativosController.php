@@ -33,7 +33,7 @@ class ClientesInativosController extends Controller
                 /** Data usada como "hoje" no cálculo dos dias. */
                 'referencia' => $resultado['referencia'],
                 'faixas' => $resultado['faixas'],
-                'clientes' => collect($clientes->items())->map(fn (object $linha) => [
+                'clientes' => array_map(fn (object $linha) => [
                     'cliente' => [
                         'id' => (int) $linha->id,
                         'nome' => $linha->nome,
@@ -46,7 +46,7 @@ class ClientesInativosController extends Controller
                     'faixa' => $linha->faixa,
                     'quantidade_compras' => (int) $linha->quantidade_compras,
                     'soma_valor_final' => $linha->soma_valor_final,
-                ])->all(),
+                ], $clientes->items()),
             ],
             'meta' => [
                 'current_page' => $clientes->currentPage(),
