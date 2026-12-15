@@ -48,23 +48,67 @@ class RegistrarCompraRequest extends FormRequest
     {
         $valor = ['required', 'numeric', 'min:0', 'max:9999999999.99', 'decimal:0,2'];
 
+        // Os comentários abaixo (descrição e @example) aparecem na documentação da API
         return [
+            /**
+             * Código único da compra no sistema de origem. Reenvios com o mesmo código são ignorados.
+             *
+             * @example PED-1001
+             */
             'codigo_referencia' => ['required', 'string', 'max:100'],
+            /**
+             * Valor bruto: deve ser igual à soma dos produtos (quantidade × valor unitário).
+             *
+             * @example 250.00
+             */
             'valor_total' => $valor,
+            /**
+             * Desconto concedido (positivo, até o valor total). Padrão: 0.
+             *
+             * @example 20.00
+             */
             'valor_desconto' => ['nullable', 'numeric', 'min:0', 'decimal:0,2', 'lte:valor_total'],
+            /**
+             * Data e hora da compra, preferencialmente em ISO 8601 com fuso.
+             *
+             * @example 2026-12-15T10:30:00-03:00
+             */
             'data_compra' => ['required', 'date'],
+            /**
+             * @example Produto enviado para o cliente por SEDEX
+             */
             'observacoes' => ['nullable', 'string', 'max:2000'],
 
             'cliente' => ['required', 'array'],
+            /** @example Maria Silva */
             'cliente.nome' => ['required', 'string', 'max:150'],
+            /** @example maria@email.com */
             'cliente.email' => ['required', 'email', 'max:150'],
+            /**
+             * CPF válido, com ou sem pontuação. Identifica o cliente: compras do mesmo CPF usam o mesmo cadastro.
+             *
+             * @example 529.982.247-25
+             */
             'cliente.cpf' => ['required', 'string', new CpfValido],
+            /**
+             * Opcional.
+             *
+             * @example Niterói
+             */
             'cliente.cidade' => ['nullable', 'string', 'max:100'],
+            /**
+             * Opcional. Sigla do estado.
+             *
+             * @example RJ
+             */
             'cliente.uf' => ['nullable', Rule::enum(Uf::class)],
 
             'produtos' => ['required', 'array', 'min:1'],
+            /** @example Camiseta Básica Azul */
             'produtos.*.nome' => ['required', 'string', 'max:150'],
+            /** @example 2 */
             'produtos.*.quantidade' => ['required', 'integer', 'min:1'],
+            /** @example 50.00 */
             'produtos.*.valor_unitario' => $valor,
         ];
     }

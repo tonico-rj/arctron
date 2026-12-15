@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -13,8 +15,17 @@ use Throwable;
  * Retorna 200 quando tudo está ok e 503 quando algum serviço falha,
  * permitindo o uso em healthchecks e monitoramento.
  */
+#[Group('Ambiente', weight: 3)]
 class SaudeController extends Controller
 {
+    /**
+     * Saúde da API
+     *
+     * Informa se a API consegue se comunicar com o banco de dados e com a fila.
+     *
+     * @unauthenticated
+     */
+    #[Response(503, 'Algum serviço está indisponível', type: 'array{status: "falha", servicos: array<string, array{ok: bool, mensagem: string}>}')]
     public function __invoke(): JsonResponse
     {
         $servicos = [

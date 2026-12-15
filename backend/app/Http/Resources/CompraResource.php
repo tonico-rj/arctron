@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Compra;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,6 +13,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin Compra
  */
+#[SchemaName('Compra')]
 class CompraResource extends JsonResource
 {
     /**

@@ -14,6 +14,7 @@ class IndicadoresRequest extends FiltrosComprasRequest
     {
         return [
             ...parent::rules(),
+            /** Quantidade de itens nos rankings por cliente e por produto. Padrão: 10. */
             'limite' => ['nullable', 'integer', 'min:1', 'max:50'],
         ];
     }
