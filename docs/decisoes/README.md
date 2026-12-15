@@ -9,3 +9,6 @@ e as consequências (inclusive o que se perde com a escolha).
 | 002 | [Valores monetários](002-valores-monetarios.md)              |
 | 003 | [Localização do cliente](003-localizacao-do-cliente.md)      |
 | 004 | [Testes em MySQL](004-testes-em-mysql.md)                    |
+| 005 | [Registro de compras idempotente](005-registro-idempotente.md) |
+| 006 | [Autenticação por token](006-autenticacao-por-token.md)      |
+| 007 | [Fuso horário](007-fuso-horario.md)                          |

@@ -18,6 +18,13 @@ if [ "$UID_DONO" != "0" ]; then
     groupmod -o -g "$GID_DONO" www-data
     usermod -o -u "$UID_DONO" -g "$GID_DONO" www-data
     EXECUTAR_COMO="gosu www-data"
+else
+    # Docker Desktop: comandos via "docker compose exec" rodam como root e
+    # criam arquivos (logs, cache de views) que o www-data não conseguiria
+    # alterar depois. Como no Windows/Mac o dono dentro do container não
+    # afeta o host, o PHP-FPM também roda como root (somente desenvolvimento).
+    sed -i 's/^user = .*/user = root/; s/^group = .*/group = root/' /usr/local/etc/php-fpm.d/www.conf
+    FPM_COMO_ROOT="-R"
 fi
 
 # Pastas em que o Laravel grava (logs, cache, sessões) precisam ser
@@ -60,9 +67,10 @@ if [ "${PREPARAR_APLICACAO:-0}" = "1" ]; then
     echo "[preparacao] Aplicação pronta."
 fi
 
-# O PHP-FPM precisa iniciar como root; ele próprio troca para www-data.
+# O PHP-FPM precisa iniciar como root; ele próprio troca para o usuário
+# configurado no pool (-R autoriza o pool a rodar como root no Docker Desktop).
 if [ "$1" = "php-fpm" ]; then
-    exec "$@"
+    exec "$@" ${FPM_COMO_ROOT:-}
 fi
 
 exec $EXECUTAR_COMO "$@"

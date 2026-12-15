@@ -41,6 +41,17 @@ valor_total, valor_desconto, valor_final gerado; origem: enum `OrigemCompra`)
 1—N `itens_compra` (quantidade, valor_unitario, valor_total gerado) N—1 `produtos` (nome único).
 Migrations nomeadas `criar_tabela_*`. A tabela `users` segue o padrão do Laravel.
 
+## Arquitetura do backend
+
+Fluxo de escrita: `FormRequest` (valida e normaliza; `paraDados()`) -> objeto
+`App\Dados\*` (readonly, valores em centavos) -> ação `App\Acoes\*` (regra de
+negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
+- `App\Acoes\RegistrarCompra`: idempotente por `codigo_referencia` (201 nova / 200 duplicada).
+  Integrações (WooCommerce) devem converter seu payload para `DadosCompra` e reutilizá-la.
+- `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
+- Fuso `America/Sao_Paulo`; datas recebidas são convertidas antes de gravar.
+- Após alterar Jobs/Listeners/Mailables: `docker compose restart fila`.
+
 ## Comandos
 
 Nunca rodar PHP/Composer/Node direto no host: tudo via container.
@@ -53,6 +64,7 @@ docker compose exec api php artisan migrate:fresh --seed  # recria banco com dad
 docker compose exec api composer require x   # dependências PHP
 docker compose exec frontend npm install x   # dependências JS
 docker compose logs -f fila                  # acompanha o worker da fila
+docker compose exec api php artisan api:gerar-token <sistema>  # token para POST /api/compras
 docker compose restart fila                  # obrigatório após alterar Jobs
 ```
 
