@@ -135,6 +135,7 @@ class CalcularIndicadores
                 clientes.id, clientes.nome, clientes.cidade, clientes.uf,
                 COUNT(*) AS quantidade_compras,
                 SUM(compras.valor_total) AS soma_valor_total,
+                SUM(compras.valor_desconto) AS soma_valor_desconto,
                 SUM(compras.valor_final) AS soma_valor_final,
                 ROUND(AVG(compras.valor_final), 2) AS media_valor_final
             ')
@@ -151,6 +152,7 @@ class CalcularIndicadores
                 ],
                 'quantidade_compras' => (int) $linha->quantidade_compras,
                 'soma_valor_total' => $this->dinheiro($linha->soma_valor_total),
+                'soma_valor_desconto' => $this->dinheiro($linha->soma_valor_desconto),
                 'soma_valor_final' => $this->dinheiro($linha->soma_valor_final),
                 'media_valor_final' => $this->dinheiro($linha->media_valor_final),
             ])

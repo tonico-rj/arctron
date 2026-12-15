@@ -61,6 +61,11 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   invalidado pelo listener síncrono `InvalidarCacheIndicadores`. Ver `docs/decisoes/009`.
 - `App\Consultas\ConsultarClientesInativos` (`GET /api/indicadores/clientes-inativos`): faixas
   exclusivas de `App\Enums\FaixaInatividade`, sem filtro de período e sem cache. Ver `docs/decisoes/013`.
+- Assistente de IA (`POST /api/assistente/perguntas`): `App\Assistente\AssistenteVendas` ->
+  `ProvedorAssistente` (hoje `Gemini\ProvedorGemini`, REST `generateContent`; escolhido por
+  `ASSISTENTE_PROVEDOR`) -> ferramentas de leitura em `FerramentasVendas`, que reaproveitam as
+  consultas do painel. A IA nunca recebe SQL, CPF nem e-mail. Chave em `GEMINI_API_KEY`
+  (`backend/.env`, nunca no Git). Testes usam `Http::fake`. Ver `docs/decisoes/014`.
 - `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
 - Fuso `America/Sao_Paulo`; datas recebidas são convertidas antes de gravar.
 - Documentação da API (Scramble, `/docs/api`) é gerada do código: docblock do método do
@@ -78,7 +83,7 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
 - `src/filtros/`: filtros ficam na URL (`useFiltros`); `filtrosParaApi` converte o período
   em datas. Painel e listagem usam os mesmos filtros.
 - `src/formatacao.ts`: toda formatação pt-BR; desconto negativo só aqui.
-- Abas: Painel, Compras e Clientes (`paginas/`). Na aba Clientes a `BarraFiltros` usa
+- Abas: Painel, Compras, Clientes e Assistente (`paginas/`); a aba Assistente não mostra a `BarraFiltros`. Na aba Clientes a `BarraFiltros` usa
   `apenasClientes` (só Estado e Busca).
 - Gráficos: uma cor (`--serie-1`; desconto empilhado em `--serie-desconto`; faixas de clientes
   sem comprar em `--status-*`, sempre com rótulo escrito), visão em tabela em todo gráfico, tooltip acessível por

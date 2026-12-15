@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AssistenteController;
 use App\Http\Controllers\ClientesInativosController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\IndicadorController;
@@ -17,6 +18,13 @@ Route::get('/compras', [CompraController::class, 'index'])->name('compras.index'
 Route::get('/compras/{compra}', [CompraController::class, 'show'])->whereNumber('compra')->name('compras.show');
 Route::get('/indicadores', IndicadorController::class)->name('indicadores');
 Route::get('/indicadores/clientes-inativos', ClientesInativosController::class)->name('indicadores.clientes-inativos');
+
+// Assistente de IA (perguntas sobre as vendas): cada pergunta chama um provedor
+// externo, então o limite por IP protege a cota/custo (ver docs/decisoes/014)
+Route::get('/assistente', [AssistenteController::class, 'show'])->name('assistente.show');
+Route::post('/assistente/perguntas', [AssistenteController::class, 'store'])
+    ->middleware('throttle:assistente')
+    ->name('assistente.perguntas');
 
 // Envio de compras por sistemas externos: exige token (php artisan api:gerar-token)
 Route::middleware(['auth:sanctum', 'throttle:ingestao'])->group(function () {
