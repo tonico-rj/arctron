@@ -52,6 +52,11 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   -> `App\Consultas\ConsultarCompras` (filtros LIKE escapados, paginação). Ver `docs/decisoes/008`.
 - Filtros compartilhados: `FiltrosComprasRequest` (base) e `App\Consultas\FiltrarCompras`
   (colunas sempre qualificadas com `compras.`), usados pela listagem e pelos indicadores.
+- Integração WooCommerce: webhook `POST /api/integracoes/woocommerce/pedidos` (assinatura HMAC,
+  middleware `ValidarAssinaturaWooCommerce`) -> job `ImportarPedidoWooCommerce` ->
+  `Integracoes\WooCommerce\ConversorPedido` (formato de `POST /api/compras`) -> mesmas regras de
+  `RegistrarCompraRequest` (métodos estáticos `normalizar`, `validarRegrasDeNegocio`, `criarDados`)
+  -> `RegistrarCompra`. Ver `docs/decisoes/012`.
 - `App\Consultas\CalcularIndicadores`: agregações em SQL (ROUND 2 casas) com cache versionado,
   invalidado pelo listener síncrono `InvalidarCacheIndicadores`. Ver `docs/decisoes/009`.
 - `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
@@ -91,6 +96,8 @@ docker compose exec frontend sh -c "npx tsc -b && npm run lint"  # tipos e lint
 docker compose logs -f fila                  # acompanha o worker da fila
 docker compose exec api php artisan api:gerar-token <sistema>  # token para POST /api/compras
 docker compose restart fila                  # obrigatório após alterar Jobs
+docker compose --profile woocommerce up -d   # loja WooCommerce de demonstração (porta 8081)
+docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido [CUPOM]  # pedido de teste
 ```
 
 ## Arquitetura do ambiente
@@ -104,6 +111,7 @@ docker compose restart fila                  # obrigatório após alterar Jobs
 | `mysql`    | Banco de dados                                    | 3307       |
 | `rabbitmq` | Broker + painel                                   | 15672      |
 | `mailpit`  | Caixa de e-mails de teste                         | 8025       |
+| `woocommerce` (perfil) | Loja WordPress + WooCommerce; `woocommerce-cli` configura, `woocommerce-agendador` entrega webhooks | 8081 |
 
 - Testes usam o banco MySQL `arctron_teste` (RefreshDatabase) e fila `sync`
   (ver `backend/phpunit.xml`). O banco é criado por `docker/mysql/criar-banco-testes.sh`.

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Dados\DadosCliente;
 use App\Dados\DadosCompra;
 use App\Dados\DadosItemCompra;
+use App\Enums\OrigemCompra;
 use App\Enums\Uf;
 use App\Rules\CpfValido;
 use App\Suporte\Cpf;
@@ -28,7 +29,19 @@ class RegistrarCompraRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $cliente = $this->input('cliente');
+        $this->replace(self::normalizar($this->all()));
+    }
+
+    /**
+     * CPF só com dígitos e UF maiúscula. Pública e estática para ser usada
+     * também pelas integrações, que validam com as mesmas regras.
+     *
+     * @param  array<string, mixed>  $entrada
+     * @return array<string, mixed>
+     */
+    public static function normalizar(array $entrada): array
+    {
+        $cliente = $entrada['cliente'] ?? null;
 
         if (is_array($cliente)) {
             if (isset($cliente['cpf']) && is_string($cliente['cpf'])) {
@@ -37,8 +50,10 @@ class RegistrarCompraRequest extends FormRequest
             if (isset($cliente['uf']) && is_string($cliente['uf'])) {
                 $cliente['uf'] = Str::upper(trim($cliente['uf']));
             }
-            $this->merge(['cliente' => $cliente]);
+            $entrada['cliente'] = $cliente;
         }
+
+        return $entrada;
     }
 
     /**
@@ -122,26 +137,33 @@ class RegistrarCompraRequest extends FormRequest
     public function after(): array
     {
         return [
-            function (Validator $validator) {
-                if ($validator->errors()->isNotEmpty()) {
-                    return;
-                }
-
-                $this->validarProdutosRepetidos($validator);
-                $this->validarSomaDosProdutos($validator);
-            },
+            fn (Validator $validator) => self::validarRegrasDeNegocio($validator),
         ];
+    }
+
+    public static function validarRegrasDeNegocio(Validator $validator): void
+    {
+        if ($validator->errors()->isNotEmpty()) {
+            return;
+        }
+
+        $dados = $validator->getData();
+        self::validarProdutosRepetidos($validator, $dados['produtos']);
+        self::validarSomaDosProdutos($validator, $dados['produtos'], $dados['valor_total']);
     }
 
     /**
      * O mesmo produto pode aparecer mais de uma vez (as quantidades serão
      * somadas), mas sempre com o mesmo valor unitário.
      */
-    private function validarProdutosRepetidos(Validator $validator): void
+    /**
+     * @param  array<int, array<string, mixed>>  $produtos
+     */
+    private static function validarProdutosRepetidos(Validator $validator, array $produtos): void
     {
         $precosPorProduto = [];
 
-        foreach ($this->input('produtos') as $indice => $produto) {
+        foreach ($produtos as $indice => $produto) {
             $chave = DadosItemCompra::chaveProduto($produto['nome']);
             $preco = Dinheiro::paraCentavos($produto['valor_unitario']);
 
@@ -156,18 +178,21 @@ class RegistrarCompraRequest extends FormRequest
         }
     }
 
-    private function validarSomaDosProdutos(Validator $validator): void
+    /**
+     * @param  array<int, array<string, mixed>>  $produtos
+     */
+    private static function validarSomaDosProdutos(Validator $validator, array $produtos, mixed $valorTotal): void
     {
-        $somaCentavos = collect($this->input('produtos'))->sum(
+        $somaCentavos = collect($produtos)->sum(
             fn (array $produto) => (int) $produto['quantidade'] * Dinheiro::paraCentavos($produto['valor_unitario'])
         );
 
-        if ($somaCentavos !== Dinheiro::paraCentavos($this->input('valor_total'))) {
+        if ($somaCentavos !== Dinheiro::paraCentavos($valorTotal)) {
             $validator->errors()->add(
                 'valor_total',
                 sprintf(
                     'O valor total (%s) deve ser igual à soma dos produtos (%s).',
-                    Dinheiro::formatar($this->input('valor_total')),
+                    Dinheiro::formatar($valorTotal),
                     Dinheiro::formatar($somaCentavos / 100),
                 ),
             );
@@ -179,8 +204,14 @@ class RegistrarCompraRequest extends FormRequest
      */
     public function paraDados(): DadosCompra
     {
-        $dados = $this->validated();
+        return self::criarDados($this->validated());
+    }
 
+    /**
+     * @param  array<string, mixed>  $dados  dados já validados
+     */
+    public static function criarDados(array $dados, OrigemCompra $origem = OrigemCompra::Api): DadosCompra
+    {
         return new DadosCompra(
             codigoReferencia: trim($dados['codigo_referencia']),
             valorTotalCentavos: Dinheiro::paraCentavos($dados['valor_total']),
@@ -204,6 +235,7 @@ class RegistrarCompraRequest extends FormRequest
                 $dados['produtos'],
             ),
             observacoes: $dados['observacoes'] ?? null,
+            origem: $origem,
         );
     }
 

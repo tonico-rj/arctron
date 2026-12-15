@@ -82,6 +82,60 @@ Em http://localhost:5173:
 
 Decisões de visualização em [docs/decisoes/011](docs/decisoes/011-painel-frontend.md).
 
+## Integração com o WooCommerce
+
+Os pedidos pagos de uma loja WooCommerce viram compras automaticamente, por
+webhook. O projeto inclui uma loja de demonstração já configurada (opcional):
+
+```sh
+docker compose --profile woocommerce up -d
+```
+
+Na primeira vez leva alguns minutos (instala WordPress e WooCommerce em português,
+produtos com imagens e webhooks). Acompanhe com `docker compose logs -f woocommerce-cli` até aparecer
+"Loja pronta".
+
+| Endereço | Uso |
+|----------|-----|
+| http://localhost:8081 | Loja: adicione produtos ao carrinho e finalize (informe um CPF válido; cupons abaixo) |
+| http://localhost:8081/minha-conta | Cadastro e login de clientes (também dá para criar a conta ao finalizar a compra) |
+| http://localhost:8081/wp-admin | Painel da loja (`admin` / `admin`); webhooks em WooCommerce > Configurações > Avançado > Webhooks |
+
+Contas de clientes de demonstração, todas com a senha `arctron123`. Elas já têm
+CPF e endereço, então o checkout vem preenchido:
+
+| E-mail | Cliente | Cidade |
+|--------|---------|--------|
+| `ana.ribeiro@exemplo.com` | Ana Ribeiro | Niterói/RJ |
+| `bruno.carvalho@exemplo.com` | Bruno Carvalho | Campinas/SP |
+| `carla.mendes@exemplo.com` | Carla Mendes | Belo Horizonte/MG |
+| `diego.farias@exemplo.com` | Diego Farias | Salvador/BA |
+| `elisa.prado@exemplo.com` | Elisa Prado | Curitiba/PR |
+| `fabio.nunes@exemplo.com` | Fábio Nunes | Recife/PE |
+
+Cupons de demonstração:
+
+| Cupom | Regra |
+|-------|-------|
+| `ARCTRON10` | 10% de desconto no carrinho |
+| `BEMVINDO20` | R$ 20 de desconto em compras a partir de R$ 100, uma vez por cliente |
+| `CALCADOS15` | 15% de desconto só nos produtos da categoria Calçados |
+| `FRETEGRATIS` | Frete grátis (na API o desconto fica zero, porque o frete não entra no valor da compra) |
+| `BLACKFRIDAY` | 30%, vencido em 30/11/2026: a loja recusa |
+
+Para criar um pedido de teste sem passar pelo navegador (o cupom é opcional;
+sem ele, metade dos pedidos usa o `ARCTRON10`):
+
+```sh
+docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido
+docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido BEMVINDO20
+```
+
+Em alguns segundos a compra aparece no painel com o código `WC-<número do
+pedido>` e origem WooCommerce, e o cliente recebe o e-mail de confirmação
+(Mailpit). O frete não entra no valor da compra. Detalhes e regras de conversão
+em [docs/decisoes/012](docs/decisoes/012-integracao-woocommerce.md).
+
 ## API
 
 ### Documentação interativa (Swagger / OpenAPI)
@@ -233,6 +287,7 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 | Tela do frontend mostra "API Indisponível" (404), mas http://localhost:8000/api/saude funciona | O Vite pode perder o proxy ao trocar de branch com o ambiente rodando: `docker compose restart frontend` |
 | Alterações em Jobs, Listeners ou e-mails não surtem efeito | O worker mantém o código em memória: `docker compose restart fila` |
 | Erro de classe não encontrada após `git pull` | As dependências são reinstaladas ao reiniciar a API: `docker compose restart api fila` |
+| Pedido da loja não virou compra | Só pedidos pagos (processando/concluído) com CPF válido são importados; veja `docker compose logs fila` e `backend/storage/logs/laravel.log` |
 | Porta já em uso ao subir o ambiente | Copie `.env.example` para `.env` na raiz e altere as portas |
 
 ## Estrutura

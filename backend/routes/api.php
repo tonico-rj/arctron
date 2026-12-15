@@ -3,6 +3,8 @@
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\IndicadorController;
 use App\Http\Controllers\SaudeController;
+use App\Http\Controllers\WebhookWooCommerceController;
+use App\Http\Middleware\ValidarAssinaturaWooCommerce;
 use Illuminate\Support\Facades\Route;
 
 // Rotas da API (prefixo /api aplicado automaticamente pelo Laravel)
@@ -18,3 +20,8 @@ Route::get('/indicadores', IndicadorController::class)->name('indicadores');
 Route::middleware(['auth:sanctum', 'throttle:ingestao'])->group(function () {
     Route::post('/compras', [CompraController::class, 'store'])->name('compras.store');
 });
+
+// Webhook do WooCommerce: autenticado pela assinatura HMAC (ver docs/decisoes/012)
+Route::post('/integracoes/woocommerce/pedidos', WebhookWooCommerceController::class)
+    ->middleware(['throttle:ingestao', ValidarAssinaturaWooCommerce::class])
+    ->name('integracoes.woocommerce.pedidos');
