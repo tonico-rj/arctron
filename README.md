@@ -97,14 +97,26 @@ produtos com imagens e webhooks). Acompanhe com `docker compose logs -f woocomme
 
 | Endereço | Uso |
 |----------|-----|
-| http://localhost:8081 | Loja: adicione produtos ao carrinho e finalize (informe um CPF válido; cupom `ARCTRON10` dá 10%) |
+| http://localhost:8081 | Loja: adicione produtos ao carrinho e finalize (informe um CPF válido; cupons abaixo) |
 | http://localhost:8081/minha-conta | Cadastro e login de clientes (também dá para criar a conta ao finalizar a compra) |
 | http://localhost:8081/wp-admin | Painel da loja (`admin` / `admin`); webhooks em WooCommerce > Configurações > Avançado > Webhooks |
 
-Para criar um pedido de teste sem passar pelo navegador:
+Cupons de demonstração:
+
+| Cupom | Regra |
+|-------|-------|
+| `ARCTRON10` | 10% de desconto no carrinho |
+| `BEMVINDO20` | R$ 20 de desconto em compras a partir de R$ 100, uma vez por cliente |
+| `CALCADOS15` | 15% de desconto só nos produtos da categoria Calçados |
+| `FRETEGRATIS` | Frete grátis (na API o desconto fica zero, porque o frete não entra no valor da compra) |
+| `BLACKFRIDAY` | 30%, vencido em 30/11/2026: a loja recusa |
+
+Para criar um pedido de teste sem passar pelo navegador (o cupom é opcional;
+sem ele, metade dos pedidos usa o `ARCTRON10`):
 
 ```sh
 docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido
+docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido BEMVINDO20
 ```
 
 Em alguns segundos a compra aparece no painel com o código `WC-<número do

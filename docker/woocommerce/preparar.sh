@@ -77,14 +77,19 @@ if [ "$total" = "0" ]; then
     --settings='{"title":"Frete fixo","cost":"20"}' --user=admin >/dev/null
 fi
 
+# Frete grátis liberado só por cupom (FRETEGRATIS)
+total=$(wp wc shipping_zone_method list 0 --user=admin --format=json | grep -c '"method_id":"free_shipping"' || true)
+if [ "$total" = "0" ]; then
+  echo "==> Criando o frete grátis por cupom"
+  wp wc shipping_zone_method create 0 --method_id=free_shipping --enabled=true \
+    --settings='{"title":"Frete grátis","requires":"coupon"}' --user=admin >/dev/null
+fi
+
 echo "==> Produtos (descrição, categoria e imagem)"
 wp eval-file /scripts/produtos.php
 
-total=$(wp wc shop_coupon list --user=admin --format=count)
-if [ "$total" = "0" ]; then
-  echo "==> Criando o cupom ARCTRON10 (10% de desconto)"
-  wp wc shop_coupon create --code=arctron10 --discount_type=percent --amount=10 --user=admin --porcelain >/dev/null
-fi
+echo "==> Cupons de demonstração"
+wp eval-file /scripts/cupons.php
 
 total=$(wp wc webhook list --user=admin --format=count)
 if [ "$total" = "0" ]; then

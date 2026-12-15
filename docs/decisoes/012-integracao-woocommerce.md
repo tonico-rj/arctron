@@ -48,7 +48,8 @@ pedido na loja é o valor pago na API mais o frete.
 
 O `docker-compose.yml` tem uma loja completa no perfil `woocommerce`
 (opcional, para não pesar no ambiente padrão): WordPress + WooCommerce em
-português, produtos, frete fixo, cupom `ARCTRON10`, pagamento na entrega,
+português, produtos, frete fixo, cupons de demonstração (`docker/woocommerce/cupons.php`:
+percentual, valor fixo com mínimo, por categoria, frete grátis e vencido), pagamento na entrega,
 campo CPF no checkout e os dois webhooks já apontando para a API. Tudo é
 configurado por script (`docker/woocommerce/preparar.sh`), sem passos manuais.
 

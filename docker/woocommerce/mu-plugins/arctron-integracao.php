@@ -71,3 +71,10 @@ add_filter('render_block_core/post-terms', function ($html) {
 add_action('wp_enqueue_scripts', function () {
     wp_dequeue_script('wc-password-strength-meter');
 }, 100);
+
+// Com o cupom de frete grátis, mostra só o frete grátis (sem o frete fixo ao lado).
+add_filter('woocommerce_package_rates', function ($fretes) {
+    $gratis = array_filter($fretes, fn ($frete) => $frete->get_method_id() === 'free_shipping');
+
+    return $gratis ?: $fretes;
+});

@@ -97,7 +97,7 @@ docker compose logs -f fila                  # acompanha o worker da fila
 docker compose exec api php artisan api:gerar-token <sistema>  # token para POST /api/compras
 docker compose restart fila                  # obrigatório após alterar Jobs
 docker compose --profile woocommerce up -d   # loja WooCommerce de demonstração (porta 8081)
-docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido  # pedido de teste
+docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido [CUPOM]  # pedido de teste
 ```
 
 ## Arquitetura do ambiente

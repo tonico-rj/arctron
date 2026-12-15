@@ -152,7 +152,7 @@ services:
     profiles: ["woocommerce"]
     image: wordpress:cli-php8.3
     user: "33:33" # mesmo usuário do Apache da imagem wordpress (arquivos compartilhados)
-    entrypoint: ["sh", "-c", 'case "$$1" in criar-pedido) exec sh /scripts/criar-pedido.sh ;; *) exec sh /scripts/preparar.sh ;; esac', "--"]
+    entrypoint: ["sh", "-c", 'case "$$1" in criar-pedido) shift; exec sh /scripts/criar-pedido.sh "$$@" ;; *) exec sh /scripts/preparar.sh ;; esac', "--"]
     command: ["preparar"]
     environment:
       WORDPRESS_DB_HOST: mysql
