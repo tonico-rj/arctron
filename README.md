@@ -1,0 +1,89 @@
+# Arctron — Dashboard de Compras
+
+Solução para o [Desafio Fullstack Arctron](docs/desafio.md): API em Laravel para
+registrar e consultar compras, métricas agregadas, dashboard em React, fila de
+mensagens com RabbitMQ e integração com e-commerce.
+
+> 🚧 Projeto em construção. Este README será completado a cada etapa.
+
+## Tecnologias
+
+| Camada         | Tecnologia                        |
+|----------------|-----------------------------------|
+| Backend        | Laravel 13 (PHP 8.4)              |
+| Frontend       | React 19 + Vite + TypeScript      |
+| Banco de dados | MySQL 8.4                         |
+| Fila           | RabbitMQ 4                        |
+| E-mail (dev)   | Mailpit                           |
+| Ambiente       | Docker + Docker Compose           |
+
+## Como rodar
+
+### Pré-requisitos
+
+- [Docker](https://docs.docker.com/get-docker/) com Docker Compose v2
+- Git
+
+Não é preciso ter PHP, Composer, Node ou MySQL instalados na máquina.
+
+### Passo a passo
+
+```sh
+# 1. Clonar o repositório
+git clone https://github.com/tonico-rj/arctron.git
+cd arctron
+
+# 2. Subir o ambiente (na primeira vez demora alguns minutos:
+#    baixa imagens, instala dependências e roda as migrations)
+docker compose up -d --build
+
+# 3. Acompanhar até tudo ficar pronto (Ctrl+C para sair)
+docker compose ps
+```
+
+Quando todos os serviços estiverem `Up` (e `api`, `mysql` e `rabbitmq` como
+`healthy`), acesse:
+
+| Serviço                    | Endereço                         | Acesso            |
+|----------------------------|----------------------------------|-------------------|
+| Frontend (dashboard)       | http://localhost:5173            | —                 |
+| API                        | http://localhost:8000/api/saude  | —                 |
+| Painel do RabbitMQ         | http://localhost:15672           | arctron / secret  |
+| Caixa de e-mails (Mailpit) | http://localhost:8025            | —                 |
+| MySQL (cliente externo)    | localhost:3307                   | arctron / secret  |
+
+> Portas ocupadas? Copie `.env.example` para `.env` na raiz e altere as portas.
+
+### Verificando o ambiente
+
+```sh
+# Status de banco e fila (também exibido na tela do frontend)
+curl http://localhost:8000/api/saude
+
+# Envia um e-mail pela fila: confira em http://localhost:8025
+docker compose exec api php artisan ambiente:testar-fila
+
+# Testes automatizados
+docker compose exec api php artisan test
+```
+
+### Comandos úteis
+
+```sh
+docker compose logs -f api fila     # logs da API e do worker
+docker compose restart fila         # reinicia o worker (após alterar Jobs)
+docker compose down                 # para o ambiente
+docker compose down -v              # para e APAGA os dados (banco e fila)
+```
+
+> **Linux:** para criar arquivos com `artisan make:*` sem ficarem com dono root,
+> use `docker compose exec -u www-data api php artisan ...`.
+
+## Estrutura
+
+```
+backend/    API Laravel
+frontend/   Dashboard React
+docker/     Dockerfile e configurações (PHP, nginx)
+docs/       Enunciado do desafio e decisões de arquitetura
+```
