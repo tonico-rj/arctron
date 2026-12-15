@@ -70,8 +70,9 @@ docker compose exec api php artisan migrate:fresh --seed
 Em http://localhost:5173:
 
 - **Painel:** totais em destaque (valor pago, compras, descontos, clientes e
-  produtos vendidos), evolução mensal do valor pago e rankings dos clientes,
-  produtos e estados. Cada gráfico tem o botão **Tabela** com os números exatos.
+  produtos vendidos), evolução mensal do valor pago, rankings de clientes e
+  produtos (cada um com o botão **Tabela**) e um mapa do Brasil com o valor pago
+  por estado, ao lado da tabela de totais por UF.
 - **Compras:** listagem com ordenação por coluna, paginação e detalhe da compra
   (clique no código).
 - **Filtros** (período, estado, busca e "Mais filtros": código, nome, e-mail,

@@ -3,9 +3,10 @@ import { CartaoGrafico } from '../componentes/CartaoGrafico'
 import { CartoesIndicadores } from '../componentes/CartoesIndicadores'
 import { GraficoEvolucaoMensal, TabelaEvolucaoMensal } from '../componentes/GraficoEvolucaoMensal'
 import { EstadoCarregamento } from '../componentes/EstadoCarregamento'
+import { VendasPorEstado } from '../componentes/mapa/VendasPorEstado'
 import { RankingBarras, type ItemRanking } from '../componentes/RankingBarras'
 import { useFiltros } from '../filtros/useFiltros'
-import { rankingClientes, rankingEstados, rankingProdutos } from './rankings'
+import { rankingClientes, rankingProdutos } from './rankings'
 import './Painel.css'
 
 export function Painel() {
@@ -52,15 +53,23 @@ export function Painel() {
           <RankingBarras itens={rankingProdutos(indicadores)} medida="valor vendido" />
         </CartaoGrafico>
 
-        <CartaoGrafico
-          titulo="Vendas por estado"
-          subtitulo="Pelo valor pago · estado do cliente"
-          vazio={semCompras}
-          tabela={<TabelaRanking itens={rankingEstados(indicadores)} cabecalho="Estado" medida="Valor pago" />}
-        >
-          <RankingBarras itens={rankingEstados(indicadores)} medida="valor pago" />
-        </CartaoGrafico>
       </div>
+
+      <section className="cartao-grafico">
+        <header className="cartao-grafico__cabecalho">
+          <div>
+            <h2 className="cartao-grafico__titulo">Vendas por estado</h2>
+            <p className="cartao-grafico__subtitulo">
+              Valor pago por estado do cliente · clique em um estado ou linha para destacá-lo
+            </p>
+          </div>
+        </header>
+        {semCompras ? (
+          <p className="cartao-grafico__vazio">Nenhuma compra no filtro selecionado.</p>
+        ) : (
+          <VendasPorEstado porUf={indicadores.por_uf} totalValorPago={indicadores.compras.soma_valor_final} />
+        )}
+      </section>
     </div>
   )
 }

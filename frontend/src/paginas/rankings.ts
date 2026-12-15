@@ -36,13 +36,3 @@ export function rankingProdutos(indicadores: Indicadores): ItemRanking[] {
     ],
   }))
 }
-
-export function rankingEstados(indicadores: Indicadores): ItemRanking[] {
-  return indicadores.por_uf.map((linha) => ({
-    chave: linha.uf ?? 'nao-informado',
-    rotulo: linha.uf ?? 'Não informado',
-    valor: Number(linha.soma_valor_final),
-    valorFormatado: formatarMoeda(linha.soma_valor_final),
-    detalhes: [['Compras', formatarInteiro(linha.quantidade_compras)]],
-  }))
-}

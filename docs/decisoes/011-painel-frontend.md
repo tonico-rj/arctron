@@ -27,6 +27,15 @@ aceitam os mesmos filtros.
 - Evolução mensal em **gráfico de área** de uma série; rankings de clientes,
   produtos e estados em **barras horizontais** ordenadas, com o valor escrito
   na ponta de cada barra.
+- **Vendas por estado em mapa** (coroplético) com a tabela de totais por UF ao
+  lado. A cor usa uma escala sequencial de um tom (azul claro = pouco, escuro =
+  muito) em 5 faixas por **quantil**: cada faixa reúne um número parecido de
+  estados. Com faixas de largura igual, um estado que vende muito mais deixaria
+  todos os outros na mesma cor. Estados sem vendas ficam em cinza, fora da
+  escala. Clicar num estado destaca a linha da tabela, e vice-versa.
+- Os contornos vêm da malha oficial do IBGE, simplificados e convertidos em SVG
+  uma única vez (`contornosEstados.ts`, 8 kB): o mapa não depende de biblioteca
+  nem de requisição externa.
 - **Uma cor só** nos gráficos: cada gráfico mede uma única grandeza, então
   cores diferentes por barra sugeririam categorias que não existem. A paleta
   tem versões para tema claro e escuro, com contraste verificado.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { indicadoresExemplo } from '../testes/dados'
-import { rankingClientes, rankingEstados, rankingProdutos } from './rankings'
+import { rankingClientes, rankingProdutos } from './rankings'
 
 describe('rankings', () => {
   it('monta o ranking de clientes com cidade e UF como complemento', () => {
@@ -14,9 +14,5 @@ describe('rankings', () => {
     expect(camiseta.valor).toBe(1000)
     expect(camiseta.complemento).toBe('4 unidades em 2 compras')
     expect(bone.complemento).toBe('1 unidade em 1 compra')
-  })
-
-  it('rotula clientes sem UF como "Não informado"', () => {
-    expect(rankingEstados(indicadoresExemplo).map((item) => item.rotulo)).toEqual(['RJ', 'Não informado'])
   })
 })
