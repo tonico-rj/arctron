@@ -26,8 +26,20 @@ O enunciado completo está em [docs/desafio.md](docs/desafio.md).
 4. **Commits e PRs em português.**
 5. **Código limpo**, comentários apenas onde a lógica não é óbvia (explicar o *porquê*).
 6. **Testes** acompanham cada funcionalidade (`backend/tests`).
-7. **Fila configurável:** o código nunca depende do RabbitMQ diretamente. Produção
+7. **Valores monetários:** `DECIMAL(12,2)`, sempre positivos no banco (CHECK constraints);
+   desconto é exibido como negativo/vermelho só no frontend. Somas em SQL, nunca em
+   float no PHP. Valores derivados (`compras.valor_final`, `itens_compra.valor_total`)
+   são colunas geradas pelo banco e não são preenchíveis. Ver `docs/decisoes/002`.
+8. **Decisões relevantes** são registradas em `docs/decisoes/` (contexto, decisão, consequências).
+9. **Fila configurável:** o código nunca depende do RabbitMQ diretamente. Produção
    (Hostinger compartilhada) usa `QUEUE_CONNECTION=database` + cron.
+
+## Modelo de dados
+
+`clientes` (cpf único; cidade/uf opcionais) 1—N `compras` (codigo_referencia único;
+valor_total, valor_desconto, valor_final gerado; origem: enum `OrigemCompra`)
+1—N `itens_compra` (quantidade, valor_unitario, valor_total gerado) N—1 `produtos` (nome único).
+Migrations nomeadas `criar_tabela_*`. A tabela `users` segue o padrão do Laravel.
 
 ## Comandos
 
@@ -37,6 +49,7 @@ Nunca rodar PHP/Composer/Node direto no host: tudo via container.
 docker compose up -d --build                 # sobe o ambiente
 docker compose exec api php artisan test     # testes do backend
 docker compose exec api php artisan migrate  # migrations
+docker compose exec api php artisan migrate:fresh --seed  # recria banco com dados de demonstração
 docker compose exec api composer require x   # dependências PHP
 docker compose exec frontend npm install x   # dependências JS
 docker compose logs -f fila                  # acompanha o worker da fila
@@ -55,6 +68,7 @@ docker compose restart fila                  # obrigatório após alterar Jobs
 | `rabbitmq` | Broker + painel                                   | 15672      |
 | `mailpit`  | Caixa de e-mails de teste                         | 8025       |
 
-- Testes usam SQLite em memória e fila `sync` (ver `backend/phpunit.xml`).
+- Testes usam o banco MySQL `arctron_teste` (RefreshDatabase) e fila `sync`
+  (ver `backend/phpunit.xml`). O banco é criado por `docker/mysql/criar-banco-testes.sh`.
 - `docker/php/entrypoint.sh` adapta permissões: no Windows/Mac roda como root;
   no Linux alinha o `www-data` ao UID do dono dos arquivos.

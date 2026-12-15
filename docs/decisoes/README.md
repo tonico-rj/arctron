@@ -1,0 +1,11 @@
+# Registro de decisões de arquitetura
+
+Cada arquivo descreve uma decisão relevante: o contexto, o que foi decidido
+e as consequências (inclusive o que se perde com a escolha).
+
+| #   | Decisão                                                      |
+|-----|--------------------------------------------------------------|
+| 001 | [Fila configurável por ambiente](001-fila-configuravel.md)   |
+| 002 | [Valores monetários](002-valores-monetarios.md)              |
+| 003 | [Localização do cliente](003-localizacao-do-cliente.md)      |
+| 004 | [Testes em MySQL](004-testes-em-mysql.md)                    |

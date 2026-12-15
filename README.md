@@ -54,6 +54,16 @@ Quando todos os serviços estiverem `Up` (e `api`, `mysql` e `rabbitmq` como
 
 > Portas ocupadas? Copie `.env.example` para `.env` na raiz e altere as portas.
 
+### Dados de demonstração
+
+Para popular o banco com clientes, produtos e 50 compras de exemplo:
+
+```sh
+docker compose exec api php artisan migrate:fresh --seed
+```
+
+> ⚠️ `migrate:fresh` apaga todas as tabelas antes de recriá-las.
+
 ### Verificando o ambiente
 
 ```sh
@@ -63,9 +73,12 @@ curl http://localhost:8000/api/saude
 # Envia um e-mail pela fila: confira em http://localhost:8025
 docker compose exec api php artisan ambiente:testar-fila
 
-# Testes automatizados
+# Testes automatizados (usam o banco separado arctron_teste)
 docker compose exec api php artisan test
 ```
+
+> **Ambiente criado antes do banco de testes existir?** Crie-o uma vez com:
+> `docker compose exec mysql sh /docker-entrypoint-initdb.d/criar-banco-testes.sh`
 
 ### Comandos úteis
 
@@ -85,5 +98,21 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 backend/    API Laravel
 frontend/   Dashboard React
 docker/     Dockerfile e configurações (PHP, nginx)
-docs/       Enunciado do desafio e decisões de arquitetura
+docs/       Enunciado do desafio e decisões de arquitetura (docs/decisoes)
 ```
+
+## Modelo de dados
+
+```
+clientes 1───N compras 1───N itens_compra N───1 produtos
+```
+
+| Tabela         | Destaques                                                          |
+|----------------|--------------------------------------------------------------------|
+| `clientes`     | CPF único; cidade e UF opcionais                                   |
+| `produtos`     | nome único                                                         |
+| `compras`      | código de referência único (impede duplicidade); `valor_final` calculado pelo banco |
+| `itens_compra` | preço praticado na compra; `valor_total` calculado pelo banco      |
+
+Todos os valores são positivos, garantidos por `CHECK` constraints no banco.
+Detalhes e justificativas em [docs/decisoes](docs/decisoes/README.md).
