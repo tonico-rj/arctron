@@ -66,6 +66,8 @@ services:
       - "${PORTA_MYSQL:-3307}:3306"
     volumes:
       - dados_mysql:/var/lib/mysql
+      # Scripts executados na criação do banco (cria o banco de testes)
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD:-root}"]
       interval: 5s
