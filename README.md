@@ -98,6 +98,7 @@ produtos com imagens e webhooks). Acompanhe com `docker compose logs -f woocomme
 | Endereço | Uso |
 |----------|-----|
 | http://localhost:8081 | Loja: adicione produtos ao carrinho e finalize (informe um CPF válido; cupom `ARCTRON10` dá 10%) |
+| http://localhost:8081/minha-conta | Cadastro e login de clientes (também dá para criar a conta ao finalizar a compra) |
 | http://localhost:8081/wp-admin | Painel da loja (`admin` / `admin`); webhooks em WooCommerce > Configurações > Avançado > Webhooks |
 
 Para criar um pedido de teste sem passar pelo navegador:

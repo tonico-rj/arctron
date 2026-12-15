@@ -61,6 +61,12 @@ páginas e endereços em português (`/loja`, `/produto`, `/categoria`,
 de licenças de banco de imagens. Os scripts são idempotentes: rodar o
 `woocommerce-cli` de novo atualiza uma loja existente.
 
+O cadastro de clientes fica liberado em "Minha conta" e na finalização da compra
+(o cliente escolhe a senha). O medidor de força de senha do WooCommerce foi
+desligado: ao perder o foco ele muda de altura e desloca o botão "Cadastre-se",
+fazendo o primeiro clique falhar. A API não depende da conta na loja; o cliente
+continua identificado pelo CPF.
+
 O WooCommerce entrega webhooks pelo seu agendador de tarefas, que depende do
 WP-Cron (disparado por visitas à loja). O serviço `woocommerce-agendador`
 executa essas tarefas a cada 5 segundos, como um cron do sistema em produção.

@@ -64,3 +64,10 @@ add_filter('gettext_woocommerce', function ($traducao, $texto) {
 add_filter('render_block_core/post-terms', function ($html) {
     return strtr($html, ['Category: ' => 'Categoria: ', 'Tags: ' => 'Etiquetas: ']);
 });
+
+// O medidor de força de senha do WooCommerce muda de altura quando o campo perde
+// o foco e empurra o botão "Cadastre-se" para fora do clique (era preciso clicar
+// duas vezes). Na loja de demonstração ele é desligado; qualquer senha é aceita.
+add_action('wp_enqueue_scripts', function () {
+    wp_dequeue_script('wc-password-strength-meter');
+}, 100);

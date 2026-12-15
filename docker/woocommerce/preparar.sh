@@ -58,6 +58,13 @@ wp option update woocommerce_currency 'BRL'
 wp option update woocommerce_price_thousand_sep '.'
 wp option update woocommerce_price_decimal_sep ','
 wp option update woocommerce_coming_soon 'no'
+# Cadastro de clientes: em "Minha conta" e ao finalizar a compra. O próprio
+# cliente escolhe a senha; o usuário é gerado a partir do e-mail.
+wp option update woocommerce_enable_myaccount_registration 'yes'
+wp option update woocommerce_enable_signup_and_login_from_checkout 'yes'
+wp option update woocommerce_enable_guest_checkout 'yes'
+wp option update woocommerce_registration_generate_password 'no'
+wp option update woocommerce_registration_generate_username 'yes'
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json
 wp option update woocommerce_cod_settings \
   '{"enabled":"yes","title":"Pagamento na entrega","description":"Pague ao receber.","instructions":"","enable_for_methods":[],"enable_for_virtual":"yes"}' \
