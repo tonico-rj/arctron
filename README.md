@@ -64,6 +64,42 @@ docker compose exec api php artisan migrate:fresh --seed
 
 > ⚠️ `migrate:fresh` apaga todas as tabelas antes de recriá-las.
 
+## API
+
+### Registrar uma compra — `POST /api/compras`
+
+Exige token. Gere um para o sistema que vai enviar as compras:
+
+```sh
+docker compose exec api php artisan api:gerar-token meu-sistema
+```
+
+Envie a compra (exemplo completo em [docs/exemplos/compra.json](docs/exemplos/compra.json)):
+
+```sh
+curl -X POST http://localhost:8000/api/compras \
+  -H "Authorization: Bearer SEU_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  --data-binary @docs/exemplos/compra.json
+```
+
+> **Windows (PowerShell):** use `curl.exe` (o `curl` do PowerShell é outro comando)
+> e escreva tudo em uma linha, sem as barras `\`.
+
+| Resposta | Quando |
+|----------|--------|
+| `201`    | Compra registrada. Um e-mail de confirmação é enviado ao cliente pela fila (veja em http://localhost:8025) |
+| `200`    | Código de referência já registrado: envio ignorado, devolve a compra original com `"duplicada": true` |
+| `400`    | Corpo não é um JSON válido |
+| `401`    | Token ausente ou inválido |
+| `422`    | Dados inválidos (mensagens em português por campo) |
+
+Regras principais: CPF válido (com ou sem pontuação); soma dos produtos
+(quantidade × valor unitário) igual a `valor_total`; desconto entre 0 e o total;
+`cidade` e `uf` opcionais. Datas com fuso (ISO 8601) são convertidas para o
+horário de Brasília.
+
 ### Verificando o ambiente
 
 ```sh
@@ -91,6 +127,14 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 
 > **Linux:** para criar arquivos com `artisan make:*` sem ficarem com dono root,
 > use `docker compose exec -u www-data api php artisan ...`.
+
+## Problemas comuns
+
+| Sintoma | Solução |
+|---------|---------|
+| Tela do frontend mostra "API Indisponível" (404), mas http://localhost:8000/api/saude funciona | O Vite pode perder o proxy ao trocar de branch com o ambiente rodando: `docker compose restart frontend` |
+| Alterações em Jobs, Listeners ou e-mails não surtem efeito | O worker mantém o código em memória: `docker compose restart fila` |
+| Porta já em uso ao subir o ambiente | Copie `.env.example` para `.env` na raiz e altere as portas |
 
 ## Estrutura
 
