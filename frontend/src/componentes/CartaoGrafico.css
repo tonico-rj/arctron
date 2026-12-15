@@ -106,3 +106,26 @@
 .botao-texto:hover {
   background: var(--realce);
 }
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legenda__amostra {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}

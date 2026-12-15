@@ -74,6 +74,7 @@ class CalcularIndicadores
             ROUND(AVG(compras.valor_total), 2) AS media_valor_total,
             SUM(compras.valor_desconto) AS soma_valor_desconto,
             ROUND(AVG(compras.valor_desconto), 2) AS media_valor_desconto,
+            ROUND(SUM(compras.valor_desconto) * 100 / NULLIF(SUM(compras.valor_total), 0), 2) AS percentual_desconto,
             SUM(compras.valor_final) AS soma_valor_final,
             ROUND(AVG(compras.valor_final), 2) AS media_valor_final,
             ROUND(SUM(compras.valor_final) / NULLIF(COUNT(DISTINCT compras.cliente_id), 0), 2) AS media_valor_final_por_cliente
@@ -87,6 +88,8 @@ class CalcularIndicadores
             'media_valor_total' => $this->dinheiro($linha->media_valor_total),
             'soma_valor_desconto' => $this->dinheiro($linha->soma_valor_desconto),
             'media_valor_desconto' => $this->dinheiro($linha->media_valor_desconto),
+            // Desconto sobre o valor bruto, em % (ex.: "4.02")
+            'percentual_desconto' => $linha->percentual_desconto ?? '0.00',
             'soma_valor_final' => $this->dinheiro($linha->soma_valor_final),
             'media_valor_final' => $this->dinheiro($linha->media_valor_final),
             'media_valor_final_por_cliente' => $this->dinheiro($linha->media_valor_final_por_cliente),

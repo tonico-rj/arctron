@@ -2,6 +2,7 @@ import { useIndicadores } from '../api/consultas'
 import { CartaoGrafico } from '../componentes/CartaoGrafico'
 import { CartaoRanking } from '../componentes/CartaoRanking'
 import { CartoesIndicadores } from '../componentes/CartoesIndicadores'
+import { ClientesInativos } from '../componentes/ClientesInativos'
 import { GraficoEvolucaoMensal, TabelaEvolucaoMensal } from '../componentes/GraficoEvolucaoMensal'
 import { EstadoCarregamento } from '../componentes/EstadoCarregamento'
 import { VendasPorEstado } from '../componentes/mapa/VendasPorEstado'
@@ -26,8 +27,8 @@ export function Painel() {
       <CartoesIndicadores indicadores={indicadores} />
 
       <CartaoGrafico
-        titulo="Valor pago por mês"
-        subtitulo="Soma do valor pago (já com descontos) das compras de cada mês"
+        titulo="Valor por mês"
+        subtitulo="Valor pago e descontos de cada mês · a altura da barra é o valor bruto"
         vazio={semCompras}
         tabela={<TabelaEvolucaoMensal meses={indicadores.por_mes} />}
       >
@@ -68,6 +69,8 @@ export function Painel() {
           <VendasPorEstado porUf={indicadores.por_uf} totalValorPago={indicadores.compras.soma_valor_final} />
         )}
       </section>
+
+      <ClientesInativos uf={filtros.uf} />
     </div>
   )
 }

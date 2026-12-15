@@ -35,6 +35,19 @@ export function formatarInteiro(valor: number): string {
   return inteiro.format(valor)
 }
 
+const percentual = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+/** "4.02" (já em %) -> "4,0%" */
+export function formatarPercentual(valor: string | number): string {
+  return `${percentual.format(Number(valor))}%`
+}
+
+/** "2026-12-15T10:30:00-03:00" -> "15/12/2026" */
+export function formatarData(iso: string): string {
+  const [ano, mes, dia] = iso.slice(0, 10).split('-')
+  return `${dia}/${mes}/${ano}`
+}
+
 /** "52998224725" -> "529.982.247-25" */
 export function formatarCpf(cpf: string): string {
   const digitos = cpf.replace(/\D/g, '')

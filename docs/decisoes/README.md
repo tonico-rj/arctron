@@ -17,3 +17,4 @@ e as consequências (inclusive o que se perde com a escolha).
 | 010 | [Dependências em volume do Docker](010-vendor-em-volume.md)  |
 | 011 | [Painel no frontend](011-painel-frontend.md)                 |
 | 012 | [Integração com o WooCommerce](012-integracao-woocommerce.md) |
+| 013 | [Clientes sem comprar e percentual de desconto](013-clientes-sem-comprar.md) |

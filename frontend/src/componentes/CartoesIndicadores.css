@@ -41,6 +41,10 @@
   color: var(--texto-secundario);
 }
 
+.indicador__linha {
+  display: block;
+}
+
 @media (max-width: 560px) {
   .indicador--destaque {
     grid-column: auto;

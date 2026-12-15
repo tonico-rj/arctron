@@ -232,7 +232,7 @@ http://localhost:8000/api/indicadores?data_inicio=2026-12-01&data_fim=2026-12-31
 
 | Bloco         | Conteúdo |
 |---------------|----------|
-| `compras`     | quantidade; soma e média do valor total, do desconto e do valor final; média por cliente |
+| `compras`     | quantidade; soma e média do valor total, do desconto e do valor final; percentual de desconto; média por cliente |
 | `produtos`    | produtos distintos, unidades vendidas, valor total e preço médio unitário |
 | `por_cliente` | ranking de clientes pelo valor pago |
 | `por_produto` | ranking de produtos pelo valor vendido |
@@ -241,6 +241,21 @@ http://localhost:8000/api/indicadores?data_inicio=2026-12-01&data_fim=2026-12-31
 
 Resultados ficam em cache por até 10 minutos e são atualizados a cada compra
 registrada pela API. Fórmulas em [docs/decisoes/009](docs/decisoes/009-indicadores.md).
+
+### Clientes sem comprar — `GET /api/indicadores/clientes-inativos`
+
+Quantos clientes estão em cada faixa de dias desde a última compra (até 30,
+31 a 60, 61 a 90 e mais de 90 dias, contados até hoje) e a lista paginada dos
+clientes, de quem está há mais tempo sem comprar. O **período não se aplica**
+(a última compra é sempre a mais recente); aceita `uf`, `origem`, `faixa`
+(`ate_30`, `de_31_a_60`, `de_61_a_90`, `mais_de_90`), `por_pagina` e `page`.
+
+```
+http://localhost:8000/api/indicadores/clientes-inativos
+http://localhost:8000/api/indicadores/clientes-inativos?faixa=mais_de_90&uf=BA
+```
+
+Regras em [docs/decisoes/013](docs/decisoes/013-clientes-sem-comprar.md).
 
 ### Verificando o ambiente
 

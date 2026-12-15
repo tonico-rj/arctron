@@ -4,7 +4,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { filtrosParaApi, type Filtros } from '../filtros/filtros'
 import { buscarJson } from './cliente'
-import type { Compra, Indicadores, RespostaPaginada } from './tipos'
+import type { ClientesInativos, Compra, FaixaInatividade, Indicadores, RespostaPaginada } from './tipos'
 
 export function useIndicadores(filtros: Filtros) {
   const parametros = filtrosParaApi(filtros)
@@ -43,5 +43,21 @@ export function useCompra(id: number | null) {
     queryKey: ['compra', id],
     queryFn: () => buscarJson<{ data: Compra }>(`/compras/${id}`).then((r) => r.data),
     enabled: id !== null,
+  })
+}
+
+/**
+ * Clientes por dias desde a última compra. Só o estado vem dos filtros do
+ * painel: o período não se aplica (a última compra é sempre a mais recente).
+ */
+export function useClientesInativos(uf: string, faixa: FaixaInatividade | null, pagina: number) {
+  const parametros = new URLSearchParams({ page: String(pagina), por_pagina: '10' })
+  if (uf) parametros.set('uf', uf)
+  if (faixa) parametros.set('faixa', faixa)
+
+  return useQuery({
+    queryKey: ['clientes-inativos', parametros.toString()],
+    queryFn: () => buscarJson<ClientesInativos>('/indicadores/clientes-inativos', parametros),
+    placeholderData: keepPreviousData,
   })
 }

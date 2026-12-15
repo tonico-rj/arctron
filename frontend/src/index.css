@@ -18,6 +18,12 @@
 
   --serie-1: #257de0;
   --serie-1-area: rgba(37, 125, 224, 0.1);
+  --serie-desconto: #c62828; /* segmento de desconto nos gráficos (validado com --serie-1) */
+  /* Rampa sequencial (claro -> escuro) para faixas ordenadas, ex.: dias sem comprar */
+  --rampa-1: #6aabf1;
+  --rampa-2: #3d8ae0;
+  --rampa-3: #1f62b8;
+  --rampa-4: #0f4a96;
   --trilho: #eef3fb; /* fundo da barra, mesmo tom da série bem claro */
 
   --desconto: #c62828; /* desconto exibido como negativo, em vermelho */
@@ -41,6 +47,11 @@
 
     --serie-1: #338ced;
     --serie-1-area: rgba(51, 140, 237, 0.12);
+    --serie-desconto: #e45f5f;
+    --rampa-1: #1757ac;
+    --rampa-2: #2370cd;
+    --rampa-3: #519ced;
+    --rampa-4: #9dc8f7;
     --trilho: #1f2a38;
 
     --desconto: #f07575;
@@ -106,5 +117,15 @@ a {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Texto só para leitores de tela */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }

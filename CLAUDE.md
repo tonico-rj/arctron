@@ -59,6 +59,8 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   -> `RegistrarCompra`. Ver `docs/decisoes/012`.
 - `App\Consultas\CalcularIndicadores`: agregações em SQL (ROUND 2 casas) com cache versionado,
   invalidado pelo listener síncrono `InvalidarCacheIndicadores`. Ver `docs/decisoes/009`.
+- `App\Consultas\ConsultarClientesInativos` (`GET /api/indicadores/clientes-inativos`): faixas
+  exclusivas de `App\Enums\FaixaInatividade`, sem filtro de período e sem cache. Ver `docs/decisoes/013`.
 - `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
 - Fuso `America/Sao_Paulo`; datas recebidas são convertidas antes de gravar.
 - Documentação da API (Scramble, `/docs/api`) é gerada do código: docblock do método do
@@ -66,6 +68,7 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   validação = descrição/exemplo dos campos; `@unauthenticated` em rotas públicas;
   `#[Group]` e `#[Response]` para grupos e respostas extras. Manter tudo em português.
 - Após alterar Jobs/Listeners/Mailables: `docker compose restart fila`.
+- Após reiniciar o `api`, reiniciar também o `nginx` (ele guarda o IP antigo do PHP-FPM: 502).
 - Após trocar de branch (git checkout) com o ambiente rodando: `docker compose restart frontend`
   (o Vite pode reiniciar no meio da troca e perder o proxy `/api`).
 
@@ -75,7 +78,8 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
 - `src/filtros/`: filtros ficam na URL (`useFiltros`); `filtrosParaApi` converte o período
   em datas. Painel e listagem usam os mesmos filtros.
 - `src/formatacao.ts`: toda formatação pt-BR; desconto negativo só aqui.
-- Gráficos: uma cor (`--serie-1`), visão em tabela em todo gráfico, tooltip acessível por
+- Gráficos: uma cor (`--serie-1`; desconto empilhado em `--serie-desconto`; faixas ordenadas em
+  `--rampa-1..4`), visão em tabela em todo gráfico, tooltip acessível por
   teclado. Tokens de cor em `src/index.css` (claro/escuro). Ver `docs/decisoes/011`.
 - Testes com Vitest + Testing Library em `src/**/*.test.ts(x)`, simulando o `fetch`
   (`src/testes/renderizar.tsx`).

@@ -57,6 +57,8 @@ export interface Indicadores {
     media_valor_total: Dinheiro
     soma_valor_desconto: Dinheiro
     media_valor_desconto: Dinheiro
+    /** Desconto sobre o valor bruto, em % ("4.02") */
+    percentual_desconto: string
     soma_valor_final: Dinheiro
     media_valor_final: Dinheiro
     media_valor_final_por_cliente: Dinheiro
@@ -94,4 +96,29 @@ export interface Indicadores {
     soma_valor_desconto: Dinheiro
     soma_valor_final: Dinheiro
   }[]
+}
+
+export type FaixaInatividade = 'ate_30' | 'de_31_a_60' | 'de_61_a_90' | 'mais_de_90'
+
+/** Resposta de /api/indicadores/clientes-inativos */
+export interface ClientesInativos {
+  data: {
+    /** Data usada como "hoje" na contagem dos dias (AAAA-MM-DD) */
+    referencia: string
+    faixas: {
+      faixa: FaixaInatividade
+      rotulo: string
+      quantidade_clientes: number
+      soma_valor_final: Dinheiro
+    }[]
+    clientes: {
+      cliente: Pick<Cliente, 'id' | 'nome' | 'email' | 'cidade' | 'uf'>
+      ultima_compra: string
+      dias_sem_comprar: number
+      faixa: FaixaInatividade
+      quantidade_compras: number
+      soma_valor_final: Dinheiro
+    }[]
+  }
+  meta: { current_page: number; per_page: number; total: number; last_page: number }
 }
