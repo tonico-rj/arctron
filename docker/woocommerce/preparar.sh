@@ -88,6 +88,9 @@ fi
 echo "==> Produtos (descrição, categoria e imagem)"
 wp eval-file /scripts/produtos.php
 
+echo "==> Clientes de demonstração (senha arctron123)"
+wp eval-file /scripts/clientes.php
+
 echo "==> Cupons de demonstração"
 wp eval-file /scripts/cupons.php
 

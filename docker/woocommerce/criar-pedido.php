@@ -18,17 +18,12 @@ if ($codigoCupom !== '') {
     $cupom = new WC_Coupon($codigoCupom);
 }
 
-$clientes = [
-    ['Ana', 'Ribeiro', 'ana.ribeiro@exemplo.com', '526.018.159-06', 'Niterói', 'RJ'],
-    ['Bruno', 'Carvalho', 'bruno.carvalho@exemplo.com', '083.016.613-05', 'Campinas', 'SP'],
-    ['Carla', 'Mendes', 'carla.mendes@exemplo.com', '186.091.390-34', 'Belo Horizonte', 'MG'],
-    ['Diego', 'Farias', 'diego.farias@exemplo.com', '996.030.824-30', 'Salvador', 'BA'],
-    ['Elisa', 'Prado', 'elisa.prado@exemplo.com', '628.194.821-12', 'Curitiba', 'PR'],
-    ['Fábio', 'Nunes', 'fabio.nunes@exemplo.com', '993.518.190-19', 'Recife', 'PE'],
-];
-[$nome, $sobrenome, $email, $cpf, $cidade, $uf] = $clientes[array_rand($clientes)];
+$clientes = require __DIR__.'/clientes-demonstracao.php';
+[$nome, $sobrenome, $email, $cpf, $cidade, $uf, $cep] = $clientes[array_rand($clientes)];
 
-$pedido = wc_create_order();
+// Liga o pedido à conta do cliente (aparece em Minha conta > Pedidos)
+$conta = get_user_by('email', $email);
+$pedido = wc_create_order(['customer_id' => $conta ? $conta->ID : 0]);
 $pedido->set_address([
     'first_name' => $nome,
     'last_name' => $sobrenome,
@@ -36,7 +31,7 @@ $pedido->set_address([
     'address_1' => 'Rua Exemplo, 100',
     'city' => $cidade,
     'state' => $uf,
-    'postcode' => '20000-000',
+    'postcode' => $cep,
     'country' => 'BR',
 ], 'billing');
 $pedido->update_meta_data('billing_cpf', $cpf);

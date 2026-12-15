@@ -62,7 +62,9 @@ páginas e endereços em português (`/loja`, `/produto`, `/categoria`,
 de licenças de banco de imagens. Os scripts são idempotentes: rodar o
 `woocommerce-cli` de novo atualiza uma loja existente.
 
-O cadastro de clientes fica liberado em "Minha conta" e na finalização da compra
+Seis contas de clientes de demonstração (`docker/woocommerce/clientes.php`, senha
+`arctron123`) já têm CPF e endereço; o gerador de pedidos usa os mesmos clientes
+e liga o pedido à conta. O cadastro de novos clientes fica liberado em "Minha conta" e na finalização da compra
 (o cliente escolhe a senha). O medidor de força de senha do WooCommerce foi
 desligado: ao perder o foco ele muda de altura e desloca o botão "Cadastre-se",
 fazendo o primeiro clique falhar. A API não depende da conta na loja; o cliente

@@ -101,6 +101,18 @@ produtos com imagens e webhooks). Acompanhe com `docker compose logs -f woocomme
 | http://localhost:8081/minha-conta | Cadastro e login de clientes (também dá para criar a conta ao finalizar a compra) |
 | http://localhost:8081/wp-admin | Painel da loja (`admin` / `admin`); webhooks em WooCommerce > Configurações > Avançado > Webhooks |
 
+Contas de clientes de demonstração, todas com a senha `arctron123`. Elas já têm
+CPF e endereço, então o checkout vem preenchido:
+
+| E-mail | Cliente | Cidade |
+|--------|---------|--------|
+| `ana.ribeiro@exemplo.com` | Ana Ribeiro | Niterói/RJ |
+| `bruno.carvalho@exemplo.com` | Bruno Carvalho | Campinas/SP |
+| `carla.mendes@exemplo.com` | Carla Mendes | Belo Horizonte/MG |
+| `diego.farias@exemplo.com` | Diego Farias | Salvador/BA |
+| `elisa.prado@exemplo.com` | Elisa Prado | Curitiba/PR |
+| `fabio.nunes@exemplo.com` | Fábio Nunes | Recife/PE |
+
 Cupons de demonstração:
 
 | Cupom | Regra |
