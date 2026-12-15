@@ -183,6 +183,11 @@ docker compose down                 # para o ambiente
 docker compose down -v              # para e APAGA os dados (banco e fila)
 ```
 
+> **Autocompletar no editor:** as bibliotecas PHP (`vendor/`) ficam num volume
+> do Docker, por desempenho ([decisão 010](docs/decisoes/010-vendor-em-volume.md)).
+> Para o VS Code enxergá-las, copie-as para o host:
+> `docker compose cp api:/var/www/html/vendor backend/`
+
 > **Linux:** para criar arquivos com `artisan make:*` sem ficarem com dono root,
 > use `docker compose exec -u www-data api php artisan ...`.
 
@@ -192,6 +197,7 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 |---------|---------|
 | Tela do frontend mostra "API Indisponível" (404), mas http://localhost:8000/api/saude funciona | O Vite pode perder o proxy ao trocar de branch com o ambiente rodando: `docker compose restart frontend` |
 | Alterações em Jobs, Listeners ou e-mails não surtem efeito | O worker mantém o código em memória: `docker compose restart fila` |
+| Erro de classe não encontrada após `git pull` | As dependências são reinstaladas ao reiniciar a API: `docker compose restart api fila` |
 | Porta já em uso ao subir o ambiente | Copie `.env.example` para `.env` na raiz e altere as portas |
 
 ## Estrutura
