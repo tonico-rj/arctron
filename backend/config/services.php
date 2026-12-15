@@ -40,4 +40,18 @@ return [
         'segredo_webhook' => env('WOOCOMMERCE_SEGREDO_WEBHOOK'),
     ],
 
+    'assistente' => [
+        // Provedor de IA do assistente de vendas (hoje só "gemini"; ver docs/decisoes/014)
+        'provedor' => env('ASSISTENTE_PROVEDOR', 'gemini'),
+        // Máximo de rodadas de ferramentas por pergunta
+        'maximo_iteracoes' => (int) env('ASSISTENTE_MAXIMO_ITERACOES', 5),
+    ],
+
+    'gemini' => [
+        // Chave gratuita em https://aistudio.google.com (Get API key)
+        'chave' => env('GEMINI_API_KEY'),
+        'modelo' => env('GEMINI_MODELO', 'gemini-3.5-flash-lite'),
+        'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+    ],
+
 ];

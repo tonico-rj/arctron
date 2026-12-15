@@ -19,6 +19,20 @@ export async function buscarJson<T>(caminho: string, parametros?: URLSearchParam
     headers: { Accept: 'application/json' },
   })
 
+  return lerResposta<T>(resposta)
+}
+
+export async function enviarJson<T>(caminho: string, corpo: unknown): Promise<T> {
+  const resposta = await fetch(`${URL_API}${caminho}`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  })
+
+  return lerResposta<T>(resposta)
+}
+
+async function lerResposta<T>(resposta: Response): Promise<T> {
   if (!resposta.ok) {
     // A API devolve { message } em português nos erros
     const corpo = await resposta.json().catch(() => null)

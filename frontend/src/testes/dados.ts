@@ -22,8 +22,8 @@ export const indicadoresExemplo: Indicadores = {
     valor_medio_unitario: '300.00',
   },
   por_cliente: [
-    { cliente: { id: 1, nome: 'Maria Souza', cidade: 'Niterói', uf: 'RJ' }, quantidade_compras: 2, soma_valor_total: '1000.00', soma_valor_final: '900.00', media_valor_final: '450.00' },
-    { cliente: { id: 2, nome: 'João Lima', cidade: null, uf: null }, quantidade_compras: 1, soma_valor_total: '500.00', soma_valor_final: '500.00', media_valor_final: '500.00' },
+    { cliente: { id: 1, nome: 'Maria Souza', cidade: 'Niterói', uf: 'RJ' }, quantidade_compras: 2, soma_valor_total: '1000.00', soma_valor_desconto: '100.00', soma_valor_final: '900.00', media_valor_final: '450.00' },
+    { cliente: { id: 2, nome: 'João Lima', cidade: null, uf: null }, quantidade_compras: 1, soma_valor_total: '500.00', soma_valor_desconto: '0.00', soma_valor_final: '500.00', media_valor_final: '500.00' },
   ],
   por_produto: [
     { produto: { id: 1, nome: 'Camiseta' }, quantidade_compras: 2, quantidade_vendida: 4, soma_valor_total: '1000.00', media_valor_por_compra: '500.00', valor_medio_unitario: '250.00' },

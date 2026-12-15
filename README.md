@@ -78,9 +78,34 @@ Em http://localhost:5173:
 - **Filtros** (período, estado, busca e "Mais filtros": código, nome, e-mail,
   CPF e faixa de valor) valem para as duas abas e ficam na URL: recarregar ou
   compartilhar o link mantém o mesmo recorte.
+- **Clientes:** clientes por faixa de dias sem comprar, com busca e estado.
+- **Assistente:** perguntas em português sobre as vendas, respondidas por IA
+  (Gemini) com os dados do sistema. Veja [Assistente de IA](#assistente-de-ia).
 - Descontos aparecem negativos e em vermelho; no banco eles são sempre positivos.
 
 Decisões de visualização em [docs/decisoes/011](docs/decisoes/011-painel-frontend.md).
+
+## Assistente de IA
+
+A aba **Assistente** responde perguntas como "Quanto vendemos este mês?" ou
+"Quais clientes estão há mais de 90 dias sem comprar?". A IA não acessa o
+banco: ela só chama três consultas prontas (indicadores, busca de compras e
+clientes sem comprar), com os mesmos filtros e cálculos do painel, e cada
+resposta mostra quais consultas usou.
+
+Para ativar (gratuito):
+
+1. Crie uma chave em https://aistudio.google.com (**Get API key**).
+2. Informe-a em `backend/.env` (nunca no código nem no Git):
+   ```
+   GEMINI_API_KEY=sua-chave
+   ```
+3. Atualize a aba Assistente. Não é preciso reiniciar os containers.
+
+Sem a chave, a aba avisa que o assistente não está configurado e o restante do
+sistema funciona normalmente. No plano gratuito o Google pode usar as perguntas
+para melhorar seus produtos; os resultados enviados não incluem CPF nem e-mail.
+Detalhes em [docs/decisoes/014](docs/decisoes/014-assistente-ia.md).
 
 ## Integração com o WooCommerce
 
@@ -234,7 +259,7 @@ http://localhost:8000/api/indicadores?data_inicio=2026-12-01&data_fim=2026-12-31
 |---------------|----------|
 | `compras`     | quantidade; soma e média do valor total, do desconto e do valor final; percentual de desconto; média por cliente |
 | `produtos`    | produtos distintos, unidades vendidas, valor total e preço médio unitário |
-| `por_cliente` | ranking de clientes pelo valor pago |
+| `por_cliente` | ranking de clientes pelo valor pago (com o total de descontos) |
 | `por_produto` | ranking de produtos pelo valor vendido |
 | `por_uf`      | vendas por estado (`uf: null` = cliente sem localização) |
 | `por_mes`     | evolução mensal |
@@ -258,6 +283,23 @@ http://localhost:8000/api/indicadores/clientes-inativos?faixa=mais_de_90&uf=BA
 
 No frontend, esse estudo fica na aba **Clientes**. Regras em
 [docs/decisoes/013](docs/decisoes/013-clientes-sem-comprar.md).
+
+### Assistente — `POST /api/assistente/perguntas`
+
+```json
+{
+  "pergunta": "E no mês passado?",
+  "historico": [
+    { "papel": "usuario", "texto": "Quanto vendemos este mês?" },
+    { "papel": "assistente", "texto": "De 01/12/2026 a 15/12/2026 o valor pago foi R$ 10.928,78." }
+  ]
+}
+```
+
+Resposta: `{ "data": { "resposta": "...", "ferramentas_usadas": [{ "nome", "argumentos" }] } }`.
+`503` quando o assistente não está configurado ou o provedor está indisponível;
+limite de 10 perguntas por minuto. `GET /api/assistente` informa se há chave
+configurada e o modelo em uso.
 
 ### Verificando o ambiente
 

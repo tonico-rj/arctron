@@ -73,6 +73,7 @@ export interface Indicadores {
     cliente: Pick<Cliente, 'id' | 'nome' | 'cidade' | 'uf'>
     quantidade_compras: number
     soma_valor_total: Dinheiro
+    soma_valor_desconto: Dinheiro
     soma_valor_final: Dinheiro
     media_valor_final: Dinheiro
   }[]
@@ -121,4 +122,21 @@ export interface ClientesInativos {
     }[]
   }
   meta: { current_page: number; per_page: number; total: number; last_page: number }
+}
+
+/** Resposta de GET /api/assistente */
+export interface SituacaoAssistente {
+  configurado: boolean
+  modelo: string
+}
+
+export interface MensagemAssistente {
+  papel: 'usuario' | 'assistente'
+  texto: string
+}
+
+/** Resposta de POST /api/assistente/perguntas */
+export interface RespostaAssistente {
+  resposta: string
+  ferramentas_usadas: { nome: string; argumentos: Record<string, unknown> }[]
 }

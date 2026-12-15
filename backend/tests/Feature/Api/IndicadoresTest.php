@@ -118,6 +118,7 @@ class IndicadoresTest extends TestCase
         $this->assertSame([
             'quantidade_compras' => 2,
             'soma_valor_total' => '300.00',
+            'soma_valor_desconto' => '10.00',
             'soma_valor_final' => '290.00',
             'media_valor_final' => '145.00',
         ], array_diff_key($porCliente[0], ['cliente' => true]));

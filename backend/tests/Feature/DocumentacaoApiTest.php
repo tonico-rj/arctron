@@ -30,6 +30,8 @@ class DocumentacaoApiTest extends TestCase
                 '/indicadores/clientes-inativos',
                 '/saude',
                 '/integracoes/woocommerce/pedidos',
+                '/assistente',
+                '/assistente/perguntas',
             ],
             array_keys($especificacao['paths']),
         );
@@ -46,6 +48,16 @@ class DocumentacaoApiTest extends TestCase
         $this->assertSame([], $caminhos['/indicadores/clientes-inativos']['get']['security']);
         // O webhook é autenticado pela assinatura HMAC, não pelo token
         $this->assertSame([], $caminhos['/integracoes/woocommerce/pedidos']['post']['security']);
+        $this->assertSame([], $caminhos['/assistente/perguntas']['post']['security']);
+    }
+
+    public function test_assistente_documenta_resposta_503(): void
+    {
+        $respostas = $this->getJson('/docs/api.json')->json('paths./assistente/perguntas.post.responses');
+
+        $this->assertArrayHasKey('200', $respostas);
+        $this->assertArrayHasKey('422', $respostas);
+        $this->assertSame('Assistente não configurado ou provedor indisponível', $respostas['503']['description']);
     }
 
     public function test_envio_de_compras_documenta_respostas_201_e_200(): void
