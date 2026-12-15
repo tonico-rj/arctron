@@ -27,6 +27,9 @@ aceitam os mesmos filtros.
 - Evolução mensal em **gráfico de área** de uma série; rankings de clientes,
   produtos e estados em **barras horizontais** ordenadas, com o valor escrito
   na ponta de cada barra.
+- Rankings de clientes e produtos mostram os **5 maiores** e expandem para os
+  10 com "Mostrar todos". A escolha vale para gráfico e tabela, então trocar a
+  visão não muda o número de linhas e os cartões vizinhos ficam com a mesma altura.
 - **Vendas por estado em mapa** (coroplético) com a tabela de totais por UF ao
   lado. A cor usa uma escala sequencial de um tom (azul claro = pouco, escuro =
   muito) em 5 faixas por **quantil**: cada faixa reúne um número parecido de

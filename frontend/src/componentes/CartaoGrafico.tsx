@@ -9,13 +9,15 @@ interface Props {
   /** A mesma informação em tabela: alternativa acessível ao gráfico */
   tabela: ReactNode
   vazio?: boolean
+  /** Conteúdo abaixo do gráfico/tabela (ex.: botão "Mostrar todos") */
+  rodape?: ReactNode
 }
 
 /**
  * Cartão com título e alternância entre gráfico e tabela. Todo valor exibido
  * no gráfico também pode ser lido na tabela, sem depender de cor ou de hover.
  */
-export function CartaoGrafico({ titulo, subtitulo, children, tabela, vazio = false }: Props) {
+export function CartaoGrafico({ titulo, subtitulo, children, tabela, vazio = false, rodape }: Props) {
   const [verTabela, setVerTabela] = useState(false)
 
   return (
@@ -44,6 +46,8 @@ export function CartaoGrafico({ titulo, subtitulo, children, tabela, vazio = fal
       ) : (
         children
       )}
+
+      {!vazio && rodape}
     </section>
   )
 }

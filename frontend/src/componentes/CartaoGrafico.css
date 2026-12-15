@@ -33,8 +33,7 @@
 }
 
 .cartao-grafico__tabela {
-  max-height: 360px;
-  overflow: auto;
+  overflow-x: auto;
 }
 
 .alternador {
@@ -85,4 +84,25 @@
 
 .tabela-simples .numero {
   text-align: right;
+}
+
+/* Ação secundária no rodapé do cartão (ex.: "Mostrar todos") */
+.botao-texto {
+  justify-self: start;
+  padding: 4px 8px;
+  margin-left: -8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--texto);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--eixo);
+}
+
+.botao-texto:hover {
+  background: var(--realce);
 }
