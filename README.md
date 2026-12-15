@@ -100,6 +100,42 @@ Regras principais: CPF válido (com ou sem pontuação); soma dos produtos
 `cidade` e `uf` opcionais. Datas com fuso (ISO 8601) são convertidas para o
 horário de Brasília.
 
+### Consultar compras — `GET /api/compras`
+
+Não exige token. Todos os filtros são opcionais e podem ser combinados:
+
+| Parâmetro           | Exemplo        | Descrição |
+|---------------------|----------------|-----------|
+| `busca`             | `maria`        | Procura em código, nome, e-mail e CPF do cliente |
+| `codigo_referencia` | `PED-10`       | Contém o texto |
+| `cliente_nome`      | `silva`        | Contém o texto (sem diferenciar maiúsculas) |
+| `cliente_email`     | `@empresa.com` | Contém o texto |
+| `cliente_cpf`       | `529.982`      | Com ou sem pontuação; aceita parte do CPF |
+| `uf`                | `RJ`           | Estado do cliente |
+| `origem`            | `api`          | `api` ou `woocommerce` |
+| `data_inicio`       | `2026-12-01`   | A partir deste dia (formato `AAAA-MM-DD`) |
+| `data_fim`          | `2026-12-31`   | Até este dia, inclusive |
+| `valor_minimo`      | `100`          | `valor_total` maior ou igual |
+| `valor_maximo`      | `500.50`       | `valor_total` menor ou igual |
+| `ordenar_por`       | `valor_total`  | `data_compra` (padrão), `valor_total`, `valor_final` ou `codigo_referencia` |
+| `direcao`           | `asc`          | `desc` (padrão) ou `asc` |
+| `por_pagina`        | `30`           | 1 a 100 (padrão 15) |
+| `page`              | `2`            | Página |
+
+Exemplos:
+
+```
+http://localhost:8000/api/compras?cliente_nome=silva&data_inicio=2026-12-01
+http://localhost:8000/api/compras?valor_minimo=1000&ordenar_por=valor_total&direcao=desc
+```
+
+A resposta traz `data` (compras), `links` (próxima/anterior, mantendo os
+filtros) e `meta` (total, página atual, última página).
+
+### Consultar uma compra — `GET /api/compras/{id}`
+
+Retorna a compra com cliente e produtos, ou `404` se não existir.
+
 ### Verificando o ambiente
 
 ```sh

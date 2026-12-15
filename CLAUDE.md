@@ -48,6 +48,8 @@ Fluxo de escrita: `FormRequest` (valida e normaliza; `paraDados()`) -> objeto
 negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
 - `App\Acoes\RegistrarCompra`: idempotente por `codigo_referencia` (201 nova / 200 duplicada).
   Integrações (WooCommerce) devem converter seu payload para `DadosCompra` e reutilizá-la.
+- Fluxo de leitura: `ListarComprasRequest::paraFiltros()` -> `App\Consultas\FiltrosCompras`
+  -> `App\Consultas\ConsultarCompras` (filtros LIKE escapados, paginação). Ver `docs/decisoes/008`.
 - `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
 - Fuso `America/Sao_Paulo`; datas recebidas são convertidas antes de gravar.
 - Após alterar Jobs/Listeners/Mailables: `docker compose restart fila`.
