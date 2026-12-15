@@ -1,0 +1,50 @@
+<?php
+/**
+ * Plugin Name: Arctron - Integração
+ * Description: Ajustes da loja de demonstração para enviar pedidos à API Arctron.
+ *
+ * Carregado automaticamente (mu-plugin) pelo docker-compose; não faz parte de
+ * uma loja real, onde o CPF costuma vir do plugin "Brazilian Market".
+ */
+
+defined('ABSPATH') || exit;
+
+// O WordPress bloqueia requisições para endereços de rede interna; a API está
+// em http://nginx, dentro da rede do Docker.
+add_filter('http_request_host_is_external', function ($externo, $host) {
+    return $externo || $host === 'nginx';
+}, 10, 2);
+
+// Campo CPF no checkout (bloco de checkout do WooCommerce)
+add_action('woocommerce_init', function () {
+    if (! function_exists('woocommerce_register_additional_checkout_field')) {
+        return;
+    }
+
+    woocommerce_register_additional_checkout_field([
+        'id' => 'arctron/cpf',
+        'label' => 'CPF',
+        'location' => 'contact',
+        'required' => true,
+        'attributes' => ['autocomplete' => 'off', 'inputmode' => 'numeric'],
+    ]);
+});
+
+// Inclui o CPF no JSON do pedido (REST API e webhooks), no mesmo lugar em
+// que o plugin "Brazilian Market" o coloca: billing.cpf
+add_filter('woocommerce_rest_prepare_shop_order_object', function ($resposta, $pedido) {
+    $dados = $resposta->get_data();
+    $dados['billing']['cpf'] = $pedido->get_meta('_wc_other/arctron/cpf') ?: $pedido->get_meta('billing_cpf');
+    $resposta->set_data($dados);
+
+    return $resposta;
+}, 10, 2);
+
+// E-mails da loja vão para o Mailpit (http://localhost:8025), como os da API
+add_action('phpmailer_init', function ($mailer) {
+    $mailer->isSMTP();
+    $mailer->Host = 'mailpit';
+    $mailer->Port = 1025;
+    $mailer->SMTPAuth = false;
+    $mailer->SMTPAutoTLS = false;
+});

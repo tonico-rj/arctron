@@ -23,7 +23,7 @@ class DocumentacaoApiTest extends TestCase
 
         $this->assertSame('Arctron — API de Compras', $especificacao['info']['title']);
         $this->assertEqualsCanonicalizing(
-            ['/compras', '/compras/{compra}', '/indicadores', '/saude'],
+            ['/compras', '/compras/{compra}', '/indicadores', '/saude', '/integracoes/woocommerce/pedidos'],
             array_keys($especificacao['paths']),
         );
     }
@@ -36,6 +36,8 @@ class DocumentacaoApiTest extends TestCase
         $this->assertArrayNotHasKey('security', $caminhos['/compras']['post']);
         $this->assertSame([], $caminhos['/compras']['get']['security']);
         $this->assertSame([], $caminhos['/indicadores']['get']['security']);
+        // O webhook é autenticado pela assinatura HMAC, não pelo token
+        $this->assertSame([], $caminhos['/integracoes/woocommerce/pedidos']['post']['security']);
     }
 
     public function test_envio_de_compras_documenta_respostas_201_e_200(): void

@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'woocommerce' => [
+        // Mesmo segredo informado no webhook da loja (WooCommerce > Configurações > Avançado > Webhooks)
+        'segredo_webhook' => env('WOOCOMMERCE_SEGREDO_WEBHOOK'),
+    ],
+
 ];

@@ -15,7 +15,7 @@ use Throwable;
  * Retorna 200 quando tudo está ok e 503 quando algum serviço falha,
  * permitindo o uso em healthchecks e monitoramento.
  */
-#[Group('Ambiente', weight: 3)]
+#[Group('Ambiente', weight: 4)]
 class SaudeController extends Controller
 {
     /**

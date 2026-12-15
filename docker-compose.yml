@@ -122,8 +122,84 @@ services:
       - nginx
     restart: unless-stopped
 
+  # ---------------------------------------------------------------------------
+  # Loja WooCommerce de demonstração (opcional). Subir com:
+  #   docker compose --profile woocommerce up -d
+  # Os pedidos pagos chegam à API pelo webhook e viram compras (docs/decisoes/012).
+  # ---------------------------------------------------------------------------
+  woocommerce:
+    profiles: ["woocommerce"]
+    image: wordpress:php8.3-apache
+    ports:
+      - "${PORTA_WOOCOMMERCE:-8081}:80"
+    environment:
+      WORDPRESS_DB_HOST: mysql
+      WORDPRESS_DB_USER: ${DB_USERNAME:-arctron}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-secret}
+      WORDPRESS_DB_NAME: woocommerce
+    volumes:
+      - dados_woocommerce:/var/www/html
+      - ./docker/woocommerce/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./docker/woocommerce/php.ini:/usr/local/etc/php/conf.d/zz-arctron.ini:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Instala e configura a loja (WP-CLI): produtos, frete, cupom e webhooks.
+  # Também cria pedidos de teste: docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido
+  woocommerce-cli:
+    profiles: ["woocommerce"]
+    image: wordpress:cli-php8.3
+    user: "33:33" # mesmo usuário do Apache da imagem wordpress (arquivos compartilhados)
+    entrypoint: ["sh", "-c", 'case "$$1" in criar-pedido) exec sh /scripts/criar-pedido.sh ;; *) exec sh /scripts/preparar.sh ;; esac', "--"]
+    command: ["preparar"]
+    environment:
+      WORDPRESS_DB_HOST: mysql
+      WORDPRESS_DB_USER: ${DB_USERNAME:-arctron}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-secret}
+      WORDPRESS_DB_NAME: woocommerce
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      LOJA_URL: http://localhost:${PORTA_WOOCOMMERCE:-8081}
+      WEBHOOK_URL: http://nginx/api/integracoes/woocommerce/pedidos
+      # Deve ser igual ao WOOCOMMERCE_SEGREDO_WEBHOOK de backend/.env
+      WOOCOMMERCE_SEGREDO_WEBHOOK: ${WOOCOMMERCE_SEGREDO_WEBHOOK:-segredo-local-woocommerce}
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+    volumes:
+      - dados_woocommerce:/var/www/html
+      - ./docker/woocommerce/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./docker/woocommerce/php.ini:/usr/local/etc/php/conf.d/zz-arctron.ini:ro
+      - ./docker/woocommerce:/scripts:ro
+    depends_on:
+      - woocommerce
+      - nginx
+    restart: "no"
+
+  # O WooCommerce entrega os webhooks pelo seu agendador de tarefas (Action
+  # Scheduler), que normalmente depende do WP-Cron, que só roda quando alguém
+  # visita a loja. Aqui um processo executa as tarefas pendentes a cada 5 s.
+  woocommerce-agendador:
+    profiles: ["woocommerce"]
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    entrypoint: ["sh", "-c", "while :; do wp action-scheduler run --quiet 2>/dev/null; sleep 5; done"]
+    environment:
+      WORDPRESS_DB_HOST: mysql
+      WORDPRESS_DB_USER: ${DB_USERNAME:-arctron}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-secret}
+      WORDPRESS_DB_NAME: woocommerce
+    volumes:
+      - dados_woocommerce:/var/www/html
+      - ./docker/woocommerce/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./docker/woocommerce/php.ini:/usr/local/etc/php/conf.d/zz-arctron.ini:ro
+    depends_on:
+      - woocommerce
+      - nginx
+    restart: unless-stopped
+
 volumes:
   vendor_backend:
   node_modules_frontend:
   dados_mysql:
   dados_rabbitmq:
+  dados_woocommerce:
