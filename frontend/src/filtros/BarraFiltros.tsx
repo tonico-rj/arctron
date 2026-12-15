@@ -25,9 +25,10 @@ function extrairRascunho(filtros: Filtros): Rascunho {
 
 /**
  * Uma única linha de filtros acima de todo o conteúdo: o que for escolhido
- * vale para os indicadores, os gráficos e a listagem de compras.
+ * vale para os indicadores, os gráficos e a listagem de compras. Com
+ * `apenasClientes`, mostra só o que se aplica a clientes (estado e busca).
  */
-export function BarraFiltros() {
+export function BarraFiltros({ apenasClientes = false }: { apenasClientes?: boolean }) {
   const { filtros, alterar, limpar } = useFiltros()
   const [mostrarAvancados, setMostrarAvancados] = useState(contarFiltrosAvancados(filtros) > 0)
 
@@ -57,21 +58,23 @@ export function BarraFiltros() {
   return (
     <section className="barra-filtros" aria-label="Filtros">
       <div className="barra-filtros__linha">
-        <label className="campo">
-          <span className="campo__rotulo">Período</span>
-          <select
-            value={filtros.periodo}
-            onChange={(e) => alterar({ periodo: e.target.value as PeriodoId })}
-          >
-            {PERIODOS.map((periodo) => (
-              <option key={periodo.id} value={periodo.id}>
-                {periodo.rotulo}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!apenasClientes && (
+          <label className="campo">
+            <span className="campo__rotulo">Período</span>
+            <select
+              value={filtros.periodo}
+              onChange={(e) => alterar({ periodo: e.target.value as PeriodoId })}
+            >
+              {PERIODOS.map((periodo) => (
+                <option key={periodo.id} value={periodo.id}>
+                  {periodo.rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
-        {filtros.periodo === 'personalizado' && (
+        {!apenasClientes && filtros.periodo === 'personalizado' && (
           <>
             <label className="campo">
               <span className="campo__rotulo">De</span>
@@ -110,21 +113,23 @@ export function BarraFiltros() {
           <span className="campo__rotulo">Busca</span>
           <input
             type="search"
-            placeholder="Código, nome, e-mail ou CPF"
+            placeholder={apenasClientes ? 'Nome, e-mail ou CPF do cliente' : 'Código, nome, e-mail ou CPF'}
             value={rascunho.busca}
             onChange={(e) => editar('busca', e.target.value)}
           />
         </label>
 
-        <button
-          type="button"
-          className="botao"
-          aria-expanded={mostrarAvancados}
-          aria-controls={`${id}-avancados`}
-          onClick={() => setMostrarAvancados((atual) => !atual)}
-        >
-          Mais filtros{quantidadeAvancados > 0 ? ` (${quantidadeAvancados})` : ''}
-        </button>
+        {!apenasClientes && (
+          <button
+            type="button"
+            className="botao"
+            aria-expanded={mostrarAvancados}
+            aria-controls={`${id}-avancados`}
+            onClick={() => setMostrarAvancados((atual) => !atual)}
+          >
+            Mais filtros{quantidadeAvancados > 0 ? ` (${quantidadeAvancados})` : ''}
+          </button>
+        )}
 
         {temFiltros && (
           <button type="button" className="botao botao--discreto" onClick={limparTudo}>
@@ -133,7 +138,7 @@ export function BarraFiltros() {
         )}
       </div>
 
-      {mostrarAvancados && (
+      {!apenasClientes && mostrarAvancados && (
         <div className="barra-filtros__linha barra-filtros__avancados" id={`${id}-avancados`}>
           <CampoTextoFiltro rotulo="Código" valor={rascunho.codigo_referencia} aoEditar={(v) => editar('codigo_referencia', v)} />
           <CampoTextoFiltro rotulo="Nome do cliente" valor={rascunho.cliente_nome} aoEditar={(v) => editar('cliente_nome', v)} />

@@ -247,7 +247,8 @@ registrada pela API. Fórmulas em [docs/decisoes/009](docs/decisoes/009-indicado
 Quantos clientes estão em cada faixa de dias desde a última compra (até 30,
 31 a 60, 61 a 90 e mais de 90 dias, contados até hoje) e a lista paginada dos
 clientes, de quem está há mais tempo sem comprar. O **período não se aplica**
-(a última compra é sempre a mais recente); aceita `uf`, `origem`, `faixa`
+(a última compra é sempre a mais recente); aceita `busca` (nome, e-mail ou
+CPF do cliente), `uf`, `origem`, `faixa`
 (`ate_30`, `de_31_a_60`, `de_61_a_90`, `mais_de_90`), `por_pagina` e `page`.
 
 ```
@@ -255,7 +256,8 @@ http://localhost:8000/api/indicadores/clientes-inativos
 http://localhost:8000/api/indicadores/clientes-inativos?faixa=mais_de_90&uf=BA
 ```
 
-Regras em [docs/decisoes/013](docs/decisoes/013-clientes-sem-comprar.md).
+No frontend, esse estudo fica na aba **Clientes**. Regras em
+[docs/decisoes/013](docs/decisoes/013-clientes-sem-comprar.md).
 
 ### Verificando o ambiente
 

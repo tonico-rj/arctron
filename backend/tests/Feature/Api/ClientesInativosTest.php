@@ -122,6 +122,21 @@ class ClientesInativosTest extends TestCase
         $this->assertSame(100, $paulistaApi['dias_sem_comprar']);
     }
 
+    public function test_busca_por_nome_email_ou_cpf(): void
+    {
+        $this->clienteComUltimaCompraHa(10, 'Maria Souza', cliente: ['email' => 'maria@exemplo.com', 'cpf' => '52998224725']);
+        $this->clienteComUltimaCompraHa(95, 'João Lima', cliente: ['email' => 'joao@exemplo.com', 'cpf' => '11144477735']);
+
+        $nomes = fn (string $busca) => array_column(array_column($this->consultar(['busca' => $busca])['data']['clientes'], 'cliente'), 'nome');
+
+        $this->assertSame(['Maria Souza'], $nomes('mari'));
+        $this->assertSame(['João Lima'], $nomes('joao@'));
+        $this->assertSame(['João Lima'], $nomes('111.444'));
+        $this->assertSame([], $nomes('100%'));
+        // O resumo também considera só os clientes encontrados
+        $this->assertSame(1, array_sum(array_column($this->consultar(['busca' => 'mari'])['data']['faixas'], 'quantidade_clientes')));
+    }
+
     public function test_compra_com_data_futura_conta_como_zero_dias(): void
     {
         $this->clienteComUltimaCompraHa(-3, 'Futuro');

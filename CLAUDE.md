@@ -78,8 +78,10 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
 - `src/filtros/`: filtros ficam na URL (`useFiltros`); `filtrosParaApi` converte o período
   em datas. Painel e listagem usam os mesmos filtros.
 - `src/formatacao.ts`: toda formatação pt-BR; desconto negativo só aqui.
-- Gráficos: uma cor (`--serie-1`; desconto empilhado em `--serie-desconto`; faixas ordenadas em
-  `--rampa-1..4`), visão em tabela em todo gráfico, tooltip acessível por
+- Abas: Painel, Compras e Clientes (`paginas/`). Na aba Clientes a `BarraFiltros` usa
+  `apenasClientes` (só Estado e Busca).
+- Gráficos: uma cor (`--serie-1`; desconto empilhado em `--serie-desconto`; faixas de clientes
+  sem comprar em `--status-*`, sempre com rótulo escrito), visão em tabela em todo gráfico, tooltip acessível por
   teclado. Tokens de cor em `src/index.css` (claro/escuro). Ver `docs/decisoes/011`.
 - Testes com Vitest + Testing Library em `src/**/*.test.ts(x)`, simulando o `fetch`
   (`src/testes/renderizar.tsx`).

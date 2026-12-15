@@ -19,13 +19,13 @@ class ClientesInativosController extends Controller
      * dos clientes, de quem está há mais tempo sem comprar para o mais recente.
      *
      * O período do painel **não** se aplica: a última compra é sempre a mais
-     * recente de todas. Aceita os filtros de estado e origem.
+     * recente de todas. Aceita busca (nome, e-mail ou CPF), estado e origem.
      *
      * @unauthenticated
      */
     public function __invoke(ClientesInativosRequest $request, ConsultarClientesInativos $consultar): JsonResponse
     {
-        $resultado = $consultar->executar($request->uf(), $request->origem(), $request->faixa(), $request->porPagina());
+        $resultado = $consultar->executar($request->busca(), $request->uf(), $request->origem(), $request->faixa(), $request->porPagina());
         $clientes = $resultado['clientes'];
 
         return response()->json([

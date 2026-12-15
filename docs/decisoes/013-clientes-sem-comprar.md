@@ -20,13 +20,23 @@ apoiar campanhas de reativação.
     Compras com data futura contam como 0 dias.
   - **O período do painel não se aplica.** A última compra é sempre a mais
     recente de todas; com o filtro de período, quem comprou ontem (fora do
-    período) apareceria como inativo. Valem os filtros de estado e origem.
+    período) apareceria como inativo. Valem os filtros de estado e origem e a
+    busca por nome, e-mail ou CPF, que filtra **clientes** (não compras): a
+    última compra continua sendo a mais recente de todas.
   - A lista vem paginada, de quem está há mais tempo sem comprar para o mais
     recente, e pode ser filtrada por faixa (`faixa=mais_de_90`).
   - Sem cache: depende da data de hoje e é uma única agregação por cliente.
+- **Aba "Clientes" no frontend** com esse estudo. Nela a barra de filtros mostra
+  só Estado e Busca; o período fica escondido porque não se aplica.
+- **Cores de status** por faixa: verde (até 30), amarelo (31 a 60), laranja
+  (61 a 90) e vermelho (mais de 90), na progressão de alerta. São os tons de
+  status da paleta de referência, iguais nos temas claro e escuro. Amarelo e
+  laranja ficam abaixo de 3:1 no fundo claro e próximos entre si; por isso a
+  cor nunca aparece sozinha: cada faixa tem o nome escrito e, na lista, o
+  número de dias.
 
 ## Consequências
 
-- O cartão "Clientes sem comprar" não muda quando o usuário troca o período, o
-  que é explicado no subtítulo do cartão.
+- A aba Clientes não tem filtro de período; ao voltar ao Painel, o período
+  escolhido antes continua na URL.
 - Faixas diferentes (ex.: 15/45 dias) exigem mudar só o enum.

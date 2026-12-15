@@ -24,20 +24,20 @@ class FiltrarCompras
             ->when($filtros->busca, fn (Builder $q, string $texto) => $q->where(
                 // Agrupado em parênteses: (código LIKE ... OR cliente LIKE ...) AND demais filtros
                 fn (Builder $grupo) => $grupo
-                    ->whereLike('compras.codigo_referencia', $this->contendo($texto))
+                    ->whereLike('compras.codigo_referencia', self::contendo($texto))
                     ->orWhereHas('cliente', fn (Builder $cliente) => $cliente
-                        ->whereLike('nome', $this->contendo($texto))
-                        ->orWhereLike('email', $this->contendo($texto))
+                        ->whereLike('nome', self::contendo($texto))
+                        ->orWhereLike('email', self::contendo($texto))
                         ->when(
                             preg_replace('/\D/', '', $texto),
-                            fn (Builder $c, string $digitos) => $c->orWhereLike('cpf', $this->contendo($digitos)),
+                            fn (Builder $c, string $digitos) => $c->orWhereLike('cpf', self::contendo($digitos)),
                         )
                     )
             ))
-            ->when($filtros->codigoReferencia, fn (Builder $q, string $codigo) => $q->whereLike('compras.codigo_referencia', $this->contendo($codigo)))
-            ->when($filtros->clienteNome, fn (Builder $q, string $nome) => $q->whereHas('cliente', fn (Builder $c) => $c->whereLike('nome', $this->contendo($nome))))
-            ->when($filtros->clienteEmail, fn (Builder $q, string $email) => $q->whereHas('cliente', fn (Builder $c) => $c->whereLike('email', $this->contendo($email))))
-            ->when($filtros->clienteCpf, fn (Builder $q, string $cpf) => $q->whereHas('cliente', fn (Builder $c) => $c->whereLike('cpf', $this->contendo($cpf))))
+            ->when($filtros->codigoReferencia, fn (Builder $q, string $codigo) => $q->whereLike('compras.codigo_referencia', self::contendo($codigo)))
+            ->when($filtros->clienteNome, fn (Builder $q, string $nome) => $q->whereHas('cliente', fn (Builder $c) => $c->whereLike('nome', self::contendo($nome))))
+            ->when($filtros->clienteEmail, fn (Builder $q, string $email) => $q->whereHas('cliente', fn (Builder $c) => $c->whereLike('email', self::contendo($email))))
+            ->when($filtros->clienteCpf, fn (Builder $q, string $cpf) => $q->whereHas('cliente', fn (Builder $c) => $c->whereLike('cpf', self::contendo($cpf))))
             ->when($filtros->uf, fn (Builder $q, string $uf) => $q->whereRelation('cliente', 'uf', $uf))
             ->when($filtros->origem, fn (Builder $q, $origem) => $q->where('compras.origem', $origem))
             ->when($filtros->dataInicio, fn (Builder $q, $inicio) => $q->where('compras.data_compra', '>=', $inicio))
@@ -53,7 +53,7 @@ class FiltrarCompras
      * Monta o padrão "contém" do LIKE, escapando % e _ digitados pelo usuário
      * para que sejam buscados literalmente (e não como curingas).
      */
-    private function contendo(string $texto): string
+    public static function contendo(string $texto): string
     {
         return '%'.addcslashes($texto, '%_\\').'%';
     }

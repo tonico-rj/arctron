@@ -34,6 +34,12 @@ class ClientesInativosRequest extends FormRequest
     {
         // Os comentários abaixo (descrição e @example) aparecem na documentação da API
         return [
+            /**
+             * Parte do nome, do e-mail ou do CPF do cliente.
+             *
+             * @example maria
+             */
+            'busca' => ['nullable', 'string', 'max:150'],
             /** Estado do cliente. */
             'uf' => ['nullable', Rule::enum(Uf::class)],
             /** Considera só as compras desta origem. */
@@ -49,6 +55,13 @@ class ClientesInativosRequest extends FormRequest
             /** Página. */
             'page' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    public function busca(): ?string
+    {
+        $texto = trim((string) $this->validated('busca'));
+
+        return $texto === '' ? null : $texto;
     }
 
     public function uf(): ?string

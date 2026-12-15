@@ -47,12 +47,13 @@ export function useCompra(id: number | null) {
 }
 
 /**
- * Clientes por dias desde a última compra. Só o estado vem dos filtros do
- * painel: o período não se aplica (a última compra é sempre a mais recente).
+ * Clientes por dias desde a última compra. Valem a busca e o estado; o
+ * período não se aplica (a última compra é sempre a mais recente).
  */
-export function useClientesInativos(uf: string, faixa: FaixaInatividade | null, pagina: number) {
+export function useClientesInativos(uf: string, busca: string, faixa: FaixaInatividade | null, pagina: number) {
   const parametros = new URLSearchParams({ page: String(pagina), por_pagina: '10' })
   if (uf) parametros.set('uf', uf)
+  if (busca.trim()) parametros.set('busca', busca.trim())
   if (faixa) parametros.set('faixa', faixa)
 
   return useQuery({

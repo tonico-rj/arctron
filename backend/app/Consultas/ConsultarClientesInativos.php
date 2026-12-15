@@ -24,10 +24,10 @@ class ConsultarClientesInativos
     /**
      * @return array{referencia: string, faixas: list<array<string, mixed>>, clientes: LengthAwarePaginator<int, object>}
      */
-    public function executar(?string $uf, ?OrigemCompra $origem, ?FaixaInatividade $faixa, int $porPagina): array
+    public function executar(?string $busca, ?string $uf, ?OrigemCompra $origem, ?FaixaInatividade $faixa, int $porPagina): array
     {
         $hoje = CarbonImmutable::now()->toDateString();
-        $clientes = $this->clientesComFaixa($uf, $origem, $hoje);
+        $clientes = $this->clientesComFaixa($busca, $uf, $origem, $hoje);
 
         return [
             'referencia' => $hoje,
@@ -44,7 +44,7 @@ class ConsultarClientesInativos
     /**
      * Uma linha por cliente: última compra, dias sem comprar e faixa.
      */
-    private function clientesComFaixa(?string $uf, ?OrigemCompra $origem, string $hoje): Builder
+    private function clientesComFaixa(?string $busca, ?string $uf, ?OrigemCompra $origem, string $hoje): Builder
     {
         $compras = Compra::query();
         $this->filtrarCompras->aplicar($compras, new FiltrosCompras(uf: $uf, origem: $origem));
@@ -52,6 +52,15 @@ class ConsultarClientesInativos
         // DATEDIFF ignora a hora; GREATEST evita dias negativos para compras com data futura
         $porCliente = $compras->toBase()
             ->join('clientes', 'clientes.id', '=', 'compras.cliente_id')
+            // A busca filtra clientes (não compras): a última compra continua sendo a mais recente
+            ->when($busca, fn (Builder $q, string $texto) => $q->where(fn (Builder $cliente) => $cliente
+                ->whereLike('clientes.nome', FiltrarCompras::contendo($texto))
+                ->orWhereLike('clientes.email', FiltrarCompras::contendo($texto))
+                ->when(
+                    preg_replace('/\D/', '', $texto),
+                    fn (Builder $c, string $digitos) => $c->orWhereLike('clientes.cpf', FiltrarCompras::contendo($digitos)),
+                )
+            ))
             ->groupBy('clientes.id', 'clientes.nome', 'clientes.email', 'clientes.cidade', 'clientes.uf')
             ->selectRaw('
                 clientes.id, clientes.nome, clientes.email, clientes.cidade, clientes.uf,

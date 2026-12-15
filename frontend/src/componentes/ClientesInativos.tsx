@@ -5,12 +5,12 @@ import { formatarData, formatarInteiro, formatarMoeda, formatarPercentual } from
 import { EstadoCarregamento } from './EstadoCarregamento'
 import './ClientesInativos.css'
 
-/** Um tom da rampa por faixa: quanto mais dias sem comprar, mais escuro */
+/** Cor de status por faixa, do verde (comprou há pouco) ao vermelho (há mais de 90 dias) */
 const COR_DA_FAIXA: Record<FaixaInatividade, string> = {
-  ate_30: 'var(--rampa-1)',
-  de_31_a_60: 'var(--rampa-2)',
-  de_61_a_90: 'var(--rampa-3)',
-  mais_de_90: 'var(--rampa-4)',
+  ate_30: 'var(--status-bom)',
+  de_31_a_60: 'var(--status-atencao)',
+  de_61_a_90: 'var(--status-serio)',
+  mais_de_90: 'var(--status-critico)',
 }
 
 const plural = (quantidade: number, singular: string, plural: string) =>
@@ -18,18 +18,19 @@ const plural = (quantidade: number, singular: string, plural: string) =>
 
 /**
  * Clientes por dias desde a última compra: uma barra dividida nas quatro
- * faixas e a lista de clientes, filtrável pela faixa. Só o filtro de estado
- * do painel vale aqui; o período não (ver docs/decisoes/013).
+ * faixas e a lista de clientes, filtrável pela faixa. Valem a busca e o
+ * estado; o período não (ver docs/decisoes/013).
  */
-export function ClientesInativos({ uf }: { uf: string }) {
+export function ClientesInativos({ uf, busca }: { uf: string; busca: string }) {
   const [faixa, setFaixa] = useState<FaixaInatividade | null>(null)
   const [pagina, setPagina] = useState(1)
-  const consulta = useClientesInativos(uf, faixa, pagina)
+  const consulta = useClientesInativos(uf, busca, faixa, pagina)
 
-  // Ao trocar o estado do painel, volta para o início da lista
-  const [ufAnterior, setUfAnterior] = useState(uf)
-  if (uf !== ufAnterior) {
-    setUfAnterior(uf)
+  // Ao trocar os filtros, volta para o início da lista
+  const chaveFiltros = `${uf}|${busca}`
+  const [filtrosAnteriores, setFiltrosAnteriores] = useState(chaveFiltros)
+  if (chaveFiltros !== filtrosAnteriores) {
+    setFiltrosAnteriores(chaveFiltros)
     setPagina(1)
   }
 
@@ -52,8 +53,8 @@ export function ClientesInativos({ uf }: { uf: string }) {
           </h2>
           <p className="cartao-grafico__subtitulo">
             Dias desde a última compra
-            {resposta && ` até ${formatarData(resposta.data.referencia)}`} · considera todas as compras (o período
-            do filtro não se aplica)
+            {resposta && ` até ${formatarData(resposta.data.referencia)}`}, considerando todas as compras do
+            cliente
           </p>
         </div>
       </header>

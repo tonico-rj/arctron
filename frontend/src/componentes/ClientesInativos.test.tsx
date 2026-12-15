@@ -10,7 +10,7 @@ describe('ClientesInativos', () => {
 
   it('mostra as quatro faixas com quantidade e percentual de clientes', async () => {
     simularApi(() => Response.json(clientesInativosExemplo))
-    renderizarPagina(<ClientesInativos uf="" />)
+    renderizarPagina(<ClientesInativos uf="" busca="" />)
 
     const grupo = await screen.findByRole('group', { name: 'Filtrar clientes pela faixa de dias' })
     const botoes = within(grupo).getAllByRole('button')
@@ -29,7 +29,7 @@ describe('ClientesInativos', () => {
 
   it('lista os clientes com a última compra e os dias sem comprar', async () => {
     simularApi(() => Response.json(clientesInativosExemplo))
-    renderizarPagina(<ClientesInativos uf="" />)
+    renderizarPagina(<ClientesInativos uf="" busca="" />)
 
     const linhas = within(await screen.findByRole('table')).getAllByRole('row')
     expect(linhas[1]).toHaveTextContent('João Lima')
@@ -42,7 +42,7 @@ describe('ClientesInativos', () => {
 
   it('filtra pela faixa escolhida e repassa o estado do painel', async () => {
     const fetch = simularApi(() => Response.json(clientesInativosExemplo))
-    renderizarPagina(<ClientesInativos uf="RJ" />)
+    renderizarPagina(<ClientesInativos uf="RJ" busca="" />)
 
     await screen.findByRole('table')
     expect(urlChamada(fetch, 0).pathname).toBe('/api/indicadores/clientes-inativos')
@@ -67,7 +67,7 @@ describe('ClientesInativos', () => {
       },
     }
     simularApi(() => Response.json(vazio))
-    renderizarPagina(<ClientesInativos uf="" />)
+    renderizarPagina(<ClientesInativos uf="" busca="" />)
 
     expect(await screen.findByText('Nenhum cliente com compras no filtro selecionado.')).toBeInTheDocument()
   })
