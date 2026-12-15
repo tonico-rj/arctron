@@ -56,6 +56,10 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   invalidado pelo listener síncrono `InvalidarCacheIndicadores`. Ver `docs/decisoes/009`.
 - `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
 - Fuso `America/Sao_Paulo`; datas recebidas são convertidas antes de gravar.
+- Documentação da API (Scramble, `/docs/api`) é gerada do código: docblock do método do
+  controller = título (1ª linha) + descrição; comentários com `@example` acima das regras de
+  validação = descrição/exemplo dos campos; `@unauthenticated` em rotas públicas;
+  `#[Group]` e `#[Response]` para grupos e respostas extras. Manter tudo em português.
 - Após alterar Jobs/Listeners/Mailables: `docker compose restart fila`.
 - Após trocar de branch (git checkout) com o ambiente rodando: `docker compose restart frontend`
   (o Vite pode reiniciar no meio da troca e perder o proxy `/api`).

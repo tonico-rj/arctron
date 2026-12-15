@@ -34,17 +34,41 @@ abstract class FiltrosComprasRequest extends FormRequest
      */
     public function rules(): array
     {
+        // Os comentários abaixo (descrição e @example) aparecem na documentação da API
         return [
+            /**
+             * Texto procurado ao mesmo tempo no código, nome, e-mail e CPF do cliente.
+             *
+             * @example maria
+             */
             'busca' => ['nullable', 'string', 'max:150'],
+            /** Contém o texto. */
             'codigo_referencia' => ['nullable', 'string', 'max:100'],
+            /** Contém o texto. */
             'cliente_nome' => ['nullable', 'string', 'max:150'],
+            /** Contém o texto. */
             'cliente_email' => ['nullable', 'string', 'max:150'],
+            /** Com ou sem pontuação; aceita parte do CPF. */
             'cliente_cpf' => ['nullable', 'string', 'max:14'],
+            /** Estado do cliente. */
             'uf' => ['nullable', Rule::enum(Uf::class)],
+            /** Sistema de origem da compra. */
             'origem' => ['nullable', Rule::enum(OrigemCompra::class)],
+            /**
+             * A partir deste dia (inclusive).
+             *
+             * @example 2026-12-01
+             */
             'data_inicio' => ['nullable', 'date_format:Y-m-d'],
+            /**
+             * Até este dia (inclusive).
+             *
+             * @example 2026-12-31
+             */
             'data_fim' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:data_inicio'],
+            /** Valor total (bruto) maior ou igual. */
             'valor_minimo' => ['nullable', 'numeric', 'min:0'],
+            /** Valor total (bruto) menor ou igual. */
             'valor_maximo' => ['nullable', 'numeric', 'min:0', 'gte:valor_minimo'],
         ];
     }

@@ -17,9 +17,13 @@ class ListarComprasRequest extends FiltrosComprasRequest
     {
         return [
             ...parent::rules(),
+            /** Campo de ordenação. Padrão: data_compra. */
             'ordenar_por' => ['nullable', Rule::in(FiltrosCompras::CAMPOS_ORDENACAO)],
+            /** Padrão: desc (mais recentes/maiores primeiro). */
             'direcao' => ['nullable', Rule::in(['asc', 'desc'])],
+            /** Itens por página. Padrão: 15. */
             'por_pagina' => ['nullable', 'integer', 'min:1', 'max:100'],
+            /** Página. */
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }

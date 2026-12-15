@@ -48,6 +48,7 @@ Quando todos os serviços estiverem `Up` (e `api`, `mysql` e `rabbitmq` como
 |----------------------------|----------------------------------|-------------------|
 | Frontend (dashboard)       | http://localhost:5173            | —                 |
 | API                        | http://localhost:8000/api/saude  | —                 |
+| Documentação da API        | http://localhost:8000/docs/api   | —                 |
 | Painel do RabbitMQ         | http://localhost:15672           | arctron / secret  |
 | Caixa de e-mails (Mailpit) | http://localhost:8025            | —                 |
 | MySQL (cliente externo)    | localhost:3307                   | arctron / secret  |
@@ -65,6 +66,18 @@ docker compose exec api php artisan migrate:fresh --seed
 > ⚠️ `migrate:fresh` apaga todas as tabelas antes de recriá-las.
 
 ## API
+
+### Documentação interativa (Swagger / OpenAPI)
+
+Com o ambiente rodando, acesse **http://localhost:8000/docs/api**: todos os
+endpoints, campos, exemplos e respostas, com o botão **Try it** para testar
+direto do navegador. Para o envio de compras, informe o token no campo
+**Token** (gere um com o comando abaixo).
+
+A especificação OpenAPI em JSON fica em http://localhost:8000/docs/api.json
+e pode ser importada no Postman ou Insomnia. A documentação é gerada a
+partir do código (rotas, validações e respostas) pelo
+[Scramble](https://scramble.dedoc.co), então nunca fica desatualizada.
 
 ### Registrar uma compra — `POST /api/compras`
 
