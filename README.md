@@ -128,6 +128,14 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 > **Linux:** para criar arquivos com `artisan make:*` sem ficarem com dono root,
 > use `docker compose exec -u www-data api php artisan ...`.
 
+## Problemas comuns
+
+| Sintoma | Solução |
+|---------|---------|
+| Tela do frontend mostra "API Indisponível" (404), mas http://localhost:8000/api/saude funciona | O Vite pode perder o proxy ao trocar de branch com o ambiente rodando: `docker compose restart frontend` |
+| Alterações em Jobs, Listeners ou e-mails não surtem efeito | O worker mantém o código em memória: `docker compose restart fila` |
+| Porta já em uso ao subir o ambiente | Copie `.env.example` para `.env` na raiz e altere as portas |
+
 ## Estrutura
 
 ```

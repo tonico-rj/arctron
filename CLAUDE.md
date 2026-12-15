@@ -51,6 +51,8 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
 - `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
 - Fuso `America/Sao_Paulo`; datas recebidas são convertidas antes de gravar.
 - Após alterar Jobs/Listeners/Mailables: `docker compose restart fila`.
+- Após trocar de branch (git checkout) com o ambiente rodando: `docker compose restart frontend`
+  (o Vite pode reiniciar no meio da troca e perder o proxy `/api`).
 
 ## Comandos
 
