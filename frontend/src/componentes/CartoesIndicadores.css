@@ -1,0 +1,52 @@
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.indicador {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px 20px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  min-width: 0;
+}
+
+.indicador--destaque {
+  grid-column: span 2;
+}
+
+.indicador__rotulo {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.indicador__valor {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* O número principal do painel (único por tela) */
+.indicador__valor--destaque {
+  font-size: 48px;
+  letter-spacing: -0.02em;
+}
+
+.indicador__detalhe {
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+@media (max-width: 560px) {
+  .indicador--destaque {
+    grid-column: auto;
+  }
+
+  .indicador__valor--destaque {
+    font-size: 36px;
+  }
+}

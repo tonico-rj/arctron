@@ -14,4 +14,5 @@ e as consequências (inclusive o que se perde com a escolha).
 | 007 | [Fuso horário](007-fuso-horario.md)                          |
 | 008 | [Busca e filtros de compras](008-busca-e-filtros.md)         |
 | 009 | [Indicadores agregados](009-indicadores.md)                  |
-| 010 | [Dependências PHP em volume do Docker](010-vendor-em-volume.md) |
+| 010 | [Dependências em volume do Docker](010-vendor-em-volume.md)  |
+| 011 | [Painel no frontend](011-painel-frontend.md)                 |

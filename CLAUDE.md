@@ -64,6 +64,17 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
 - Após trocar de branch (git checkout) com o ambiente rodando: `docker compose restart frontend`
   (o Vite pode reiniciar no meio da troca e perder o proxy `/api`).
 
+## Arquitetura do frontend
+
+- `src/api/`: tipos da API, `buscarJson` e hooks do React Query (`useIndicadores`, `useCompras`).
+- `src/filtros/`: filtros ficam na URL (`useFiltros`); `filtrosParaApi` converte o período
+  em datas. Painel e listagem usam os mesmos filtros.
+- `src/formatacao.ts`: toda formatação pt-BR; desconto negativo só aqui.
+- Gráficos: uma cor (`--serie-1`), visão em tabela em todo gráfico, tooltip acessível por
+  teclado. Tokens de cor em `src/index.css` (claro/escuro). Ver `docs/decisoes/011`.
+- Testes com Vitest + Testing Library em `src/**/*.test.ts(x)`, simulando o `fetch`
+  (`src/testes/renderizar.tsx`).
+
 ## Comandos
 
 Nunca rodar PHP/Composer/Node direto no host: tudo via container.
@@ -75,6 +86,8 @@ docker compose exec api php artisan migrate  # migrations
 docker compose exec api php artisan migrate:fresh --seed  # recria banco com dados de demonstração
 docker compose exec api composer require x   # dependências PHP
 docker compose exec frontend npm install x   # dependências JS
+docker compose exec frontend npm test        # testes do frontend (Vitest)
+docker compose exec frontend sh -c "npx tsc -b && npm run lint"  # tipos e lint
 docker compose logs -f fila                  # acompanha o worker da fila
 docker compose exec api php artisan api:gerar-token <sistema>  # token para POST /api/compras
 docker compose restart fila                  # obrigatório após alterar Jobs
@@ -94,7 +107,7 @@ docker compose restart fila                  # obrigatório após alterar Jobs
 
 - Testes usam o banco MySQL `arctron_teste` (RefreshDatabase) e fila `sync`
   (ver `backend/phpunit.xml`). O banco é criado por `docker/mysql/criar-banco-testes.sh`.
-- `backend/vendor` fica no volume `vendor_backend` (desempenho no Docker Desktop); o entrypoint
+- `backend/vendor` e `frontend/node_modules` ficam nos volumes `vendor_backend` e `node_modules_frontend` (desempenho no Docker Desktop); o entrypoint
   reinstala quando o hash do `composer.lock` muda. Ver `docs/decisoes/010`.
 - `docker/php/entrypoint.sh` adapta permissões: no Windows/Mac roda como root;
   no Linux alinha o `www-data` ao UID do dono dos arquivos.

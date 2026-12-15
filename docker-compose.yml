@@ -115,11 +115,15 @@ services:
       - "${PORTA_FRONTEND:-5173}:5173"
     volumes:
       - ./frontend:/app
+      # Dependências num volume do Docker, fora da pasta compartilhada com o
+      # Windows/Mac: a leitura fica muito mais rápida (ver docs/decisoes/010)
+      - node_modules_frontend:/app/node_modules
     depends_on:
       - nginx
     restart: unless-stopped
 
 volumes:
   vendor_backend:
+  node_modules_frontend:
   dados_mysql:
   dados_rabbitmq:

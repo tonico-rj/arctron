@@ -1,0 +1,52 @@
+.detalhe-compra {
+  width: min(640px, calc(100vw - 32px));
+  padding: 20px;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.detalhe-compra::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.detalhe-compra__cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.detalhe-compra__cabecalho h2 {
+  font-size: 17px;
+}
+
+.detalhe-compra__dados {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+  margin: 0 0 20px;
+}
+
+.detalhe-compra__dados dt {
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+.detalhe-compra__dados dd {
+  margin: 0;
+}
+
+.detalhe-compra__largo {
+  grid-column: 1 / -1;
+}
+
+.detalhe-compra tfoot td {
+  border-bottom: 0;
+}
+
+.detalhe-compra__total td {
+  font-weight: 600;
+  border-top: 1px solid var(--eixo);
+}

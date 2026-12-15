@@ -1,15 +1,110 @@
+/*
+ * Tokens visuais. A cor de série (--serie-1) e as tintas de texto foram
+ * validadas (contraste e daltonismo) nos dois modos; o vermelho de desconto
+ * tem contraste >= 5,6:1. Ver docs/decisoes/011.
+ */
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
-  color: #1d1f24;
-  background: #f7f8fa;
+  color-scheme: light;
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --plano: #f9f9f9; /* fundo da página */
+  --superficie: #ffffff; /* cartões e gráficos */
+  --texto: #191919;
+  --texto-secundario: #666666;
+  --borda: rgba(11, 11, 11, 0.1);
+  --grade: #e7e7e7;
+  --eixo: #c2c2c2;
+  --realce: rgba(11, 11, 11, 0.04);
+
+  --serie-1: #257de0;
+  --serie-1-area: rgba(37, 125, 224, 0.1);
+  --trilho: #eef3fb; /* fundo da barra, mesmo tom da série bem claro */
+
+  --desconto: #c62828; /* desconto exibido como negativo, em vermelho */
+  --sucesso: #006c10;
+  --erro: #c62828;
+
+  --raio: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plano: #0b0b0b;
+    --superficie: #191919;
+    --texto: #efefef;
+    --texto-secundario: #9c9c9c;
+    --borda: rgba(255, 255, 255, 0.1);
+    --grade: #303030;
+    --eixo: #474747;
+    --realce: rgba(255, 255, 255, 0.05);
+
+    --serie-1: #338ced;
+    --serie-1-area: rgba(51, 140, 237, 0.12);
+    --trilho: #1f2a38;
+
+    --desconto: #f07575;
+    --sucesso: #53c556;
+    --erro: #f07575;
+  }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  font-family: var(--fonte);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--plano);
 }
 
-h1 {
-  font-size: 24px;
+h1,
+h2,
+h3 {
   margin: 0;
+  font-weight: 600;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--serie-1);
+  outline-offset: 2px;
+}
+
+.texto-secundario {
+  color: var(--texto-secundario);
+}
+
+.desconto {
+  color: var(--desconto);
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Visível apenas para leitores de tela */
+.somente-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

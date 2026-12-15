@@ -1,0 +1,134 @@
+/*
+ * Escala sequencial de um tom (azul): claro = pouco, escuro = muito.
+ * No tema escuro a escala se inverte, para o "pouco" se aproximar do fundo.
+ */
+.vendas-estado {
+  --faixa-0: #cce3fd;
+  --faixa-1: #9dc8f7;
+  --faixa-2: #6aabf1;
+  --faixa-3: #2370cd;
+  --faixa-4: #0f4a96;
+  --sem-vendas: #e7e7e7;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (prefers-color-scheme: dark) {
+  .vendas-estado {
+    --faixa-0: #0e3d7e;
+    --faixa-1: #1757ac;
+    --faixa-2: #2370cd;
+    --faixa-3: #519ced;
+    --faixa-4: #9dc8f7;
+    --sem-vendas: #303030;
+  }
+}
+
+@media (max-width: 900px) {
+  .vendas-estado {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vendas-estado__mapa {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+
+.vendas-estado__mapa svg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  justify-self: center;
+  overflow: visible;
+}
+
+.vendas-estado__uf {
+  stroke: var(--superficie);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+}
+
+.faixa-0 { fill: var(--faixa-0); background: var(--faixa-0); }
+.faixa-1 { fill: var(--faixa-1); background: var(--faixa-1); }
+.faixa-2 { fill: var(--faixa-2); background: var(--faixa-2); }
+.faixa-3 { fill: var(--faixa-3); background: var(--faixa-3); }
+.faixa-4 { fill: var(--faixa-4); background: var(--faixa-4); }
+
+.vendas-estado__uf--sem-vendas {
+  fill: var(--sem-vendas);
+  background: var(--sem-vendas);
+}
+
+/* Contorno do estado destacado (mouse, teclado ou seleção) */
+.vendas-estado__contorno {
+  fill: none;
+  stroke: var(--texto);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.vendas-estado__uf:focus-visible {
+  stroke: var(--texto);
+  stroke-width: 2;
+}
+
+.vendas-estado__dica {
+  position: absolute;
+  z-index: 2;
+  transform: translate(12px, 12px);
+  pointer-events: none;
+}
+
+.vendas-estado__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 12px;
+}
+
+.vendas-estado__legenda ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vendas-estado__legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vendas-estado__amostra {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.vendas-estado__tabela tbody tr {
+  cursor: pointer;
+}
+
+.vendas-estado__tabela .linha-destacada {
+  background: var(--realce);
+  box-shadow: inset 3px 0 0 var(--serie-1);
+}
+
+.vendas-estado__sigla {
+  display: inline-block;
+  min-width: 28px;
+  margin-right: 6px;
+  font-weight: 600;
+}
