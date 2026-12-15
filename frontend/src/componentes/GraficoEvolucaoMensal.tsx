@@ -1,4 +1,4 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
 import type { Indicadores } from '../api/tipos'
 import {
   formatarDesconto,
@@ -14,56 +14,62 @@ type Mes = Indicadores['por_mes'][number]
 
 interface Ponto {
   mes: string
-  valor: number
+  pago: number
+  desconto: number
   original: Mes
 }
 
 /**
- * Valor pago por mês: uma série, um eixo. Linha de 2px com área suave;
- * passar o mouse mostra uma linha vertical e o detalhe do mês.
+ * Barras empilhadas por mês: valor pago embaixo e desconto em cima, de modo
+ * que a altura total é o valor bruto. Um eixo só; o detalhe aparece ao passar
+ * o mouse (ou no modo tabela).
  */
 export function GraficoEvolucaoMensal({ meses }: { meses: Indicadores['por_mes'] }) {
-  const pontos: Ponto[] = meses.map((mes) => ({ mes: mes.mes, valor: Number(mes.soma_valor_final), original: mes }))
+  const pontos: Ponto[] = meses.map((mes) => ({
+    mes: mes.mes,
+    pago: Number(mes.soma_valor_final),
+    desconto: Number(mes.soma_valor_desconto),
+    original: mes,
+  }))
 
   return (
-    <div style={{ width: '100%', height: 280 }}>
-      <ResponsiveContainer>
-        <AreaChart data={pontos} margin={{ top: 8, right: 16, bottom: 0, left: 0 }} accessibilityLayer>
-          <CartesianGrid vertical={false} stroke="var(--grade)" />
-          <XAxis
-            dataKey="mes"
-            tickFormatter={formatarMesCurto}
-            tick={{ fill: 'var(--texto-secundario)', fontSize: 12 }}
-            axisLine={{ stroke: 'var(--eixo)' }}
-            tickLine={false}
-          />
-          <YAxis
-            tickFormatter={formatarMoedaCompacta}
-            tick={{ fill: 'var(--texto-secundario)', fontSize: 12 }}
-            axisLine={false}
-            tickLine={false}
-            width={80}
-          />
-          <Tooltip
-            content={DicaMes}
-            cursor={{ stroke: 'var(--eixo)', strokeWidth: 1 }}
-            isAnimationActive={false}
-          />
-          <Area
-            type="monotone"
-            dataKey="valor"
-            name="Valor pago"
-            stroke="var(--serie-1)"
-            strokeWidth={2}
-            fill="var(--serie-1-area)"
-            fillOpacity={1}
-            dot={pontos.length === 1 ? { r: 4, fill: 'var(--serie-1)', stroke: 'var(--superficie)', strokeWidth: 2 } : false}
-            activeDot={{ r: 5, fill: 'var(--serie-1)', stroke: 'var(--superficie)', strokeWidth: 2 }}
-            isAnimationActive={false}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
+    <>
+      <ul className="legenda" aria-label="Legenda">
+        <li>
+          <span className="legenda__amostra" style={{ background: 'var(--serie-1)' }} />
+          Valor pago
+        </li>
+        <li>
+          <span className="legenda__amostra" style={{ background: 'var(--serie-desconto)' }} />
+          Desconto
+        </li>
+      </ul>
+      <div style={{ width: '100%', height: 280 }}>
+        <ResponsiveContainer>
+          <BarChart data={pontos} margin={{ top: 8, right: 16, bottom: 0, left: 0 }} barCategoryGap="30%" accessibilityLayer>
+            <CartesianGrid vertical={false} stroke="var(--grade)" />
+            <XAxis
+              dataKey="mes"
+              tickFormatter={formatarMesCurto}
+              tick={{ fill: 'var(--texto-secundario)', fontSize: 12 }}
+              axisLine={{ stroke: 'var(--eixo)' }}
+              tickLine={false}
+            />
+            <YAxis
+              tickFormatter={formatarMoedaCompacta}
+              tick={{ fill: 'var(--texto-secundario)', fontSize: 12 }}
+              axisLine={false}
+              tickLine={false}
+              width={80}
+            />
+            <Tooltip content={DicaMes} cursor={{ fill: 'var(--realce)' }} isAnimationActive={false} />
+            {/* Contorno na cor da superfície = 2px de respiro entre os segmentos */}
+            <Bar dataKey="pago" name="Valor pago" stackId="mes" fill="var(--serie-1)" stroke="var(--superficie)" strokeWidth={2} isAnimationActive={false} />
+            <Bar dataKey="desconto" name="Desconto" stackId="mes" fill="var(--serie-desconto)" stroke="var(--superficie)" strokeWidth={2} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </>
   )
 }
 

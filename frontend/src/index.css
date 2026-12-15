@@ -18,6 +18,15 @@
 
   --serie-1: #257de0;
   --serie-1-area: rgba(37, 125, 224, 0.1);
+  --serie-desconto: #c62828; /* segmento de desconto nos gráficos (validado com --serie-1) */
+  /*
+   * Status (bom/atenção/sério/crítico), iguais nos dois temas. Atenção e sério
+   * ficam abaixo de 3:1 no fundo claro: nunca aparecem sem o rótulo escrito.
+   */
+  --status-bom: #0aac23;
+  --status-atencao: #fbb315;
+  --status-serio: #f18a59;
+  --status-critico: #dc3c3d;
   --trilho: #eef3fb; /* fundo da barra, mesmo tom da série bem claro */
 
   --desconto: #c62828; /* desconto exibido como negativo, em vermelho */
@@ -41,6 +50,7 @@
 
     --serie-1: #338ced;
     --serie-1-area: rgba(51, 140, 237, 0.12);
+    --serie-desconto: #e45f5f;
     --trilho: #1f2a38;
 
     --desconto: #f07575;
@@ -106,5 +116,15 @@ a {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Texto só para leitores de tela */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }

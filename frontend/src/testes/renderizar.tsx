@@ -15,8 +15,8 @@ export function renderizarPagina(pagina: ReactElement, url = '/') {
 }
 
 /** Substitui o fetch global; devolve o mock para inspecionar as URLs chamadas */
-export function simularApi(responder: () => Response) {
-  const fetch = vi.fn(async () => responder())
+export function simularApi(responder: (url: URL) => Response) {
+  const fetch = vi.fn(async (endereco: RequestInfo | URL) => responder(new URL(String(endereco), 'http://localhost')))
   vi.stubGlobal('fetch', fetch)
   return fetch
 }

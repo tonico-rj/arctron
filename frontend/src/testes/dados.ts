@@ -1,4 +1,4 @@
-import type { Indicadores } from '../api/tipos'
+import type { ClientesInativos, Indicadores } from '../api/tipos'
 
 /** Resposta de /api/indicadores usada nos testes de tela */
 export const indicadoresExemplo: Indicadores = {
@@ -10,6 +10,7 @@ export const indicadoresExemplo: Indicadores = {
     media_valor_total: '500.00',
     soma_valor_desconto: '100.00',
     media_valor_desconto: '33.33',
+    percentual_desconto: '6.67',
     soma_valor_final: '1400.00',
     media_valor_final: '466.67',
     media_valor_final_por_cliente: '700.00',
@@ -36,4 +37,43 @@ export const indicadoresExemplo: Indicadores = {
     { mes: '2026-11', quantidade_compras: 1, soma_valor_total: '500.00', soma_valor_desconto: '0.00', soma_valor_final: '500.00' },
     { mes: '2026-12', quantidade_compras: 2, soma_valor_total: '1000.00', soma_valor_desconto: '100.00', soma_valor_final: '900.00' },
   ],
+}
+
+/** Resposta de /api/indicadores/clientes-inativos usada nos testes de tela */
+export const clientesInativosExemplo: ClientesInativos = {
+  data: {
+    referencia: '2026-12-15',
+    faixas: [
+      { faixa: 'ate_30', rotulo: 'Até 30 dias', quantidade_clientes: 2, soma_valor_final: '900.00' },
+      { faixa: 'de_31_a_60', rotulo: '31 a 60 dias', quantidade_clientes: 1, soma_valor_final: '300.00' },
+      { faixa: 'de_61_a_90', rotulo: '61 a 90 dias', quantidade_clientes: 0, soma_valor_final: '0.00' },
+      { faixa: 'mais_de_90', rotulo: 'Mais de 90 dias', quantidade_clientes: 1, soma_valor_final: '500.00' },
+    ],
+    clientes: [
+      {
+        cliente: { id: 2, nome: 'João Lima', email: 'joao@exemplo.com', cidade: null, uf: null },
+        ultima_compra: '2026-08-20T10:00:00-03:00',
+        dias_sem_comprar: 117,
+        faixa: 'mais_de_90',
+        quantidade_compras: 1,
+        soma_valor_final: '500.00',
+      },
+      {
+        cliente: { id: 1, nome: 'Maria Souza', email: 'maria@exemplo.com', cidade: 'Niterói', uf: 'RJ' },
+        ultima_compra: '2026-12-02T10:00:00-03:00',
+        dias_sem_comprar: 13,
+        faixa: 'ate_30',
+        quantidade_compras: 2,
+        soma_valor_final: '900.00',
+      },
+    ],
+  },
+  meta: { current_page: 1, per_page: 10, total: 4, last_page: 1 },
+}
+
+/** Responde cada rota do painel com os dados de exemplo */
+export function respostaDoPainel(url: URL): Response {
+  return url.pathname.endsWith('/clientes-inativos')
+    ? Response.json(clientesInativosExemplo)
+    : Response.json({ data: indicadoresExemplo })
 }

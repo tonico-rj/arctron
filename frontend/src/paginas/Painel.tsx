@@ -26,8 +26,8 @@ export function Painel() {
       <CartoesIndicadores indicadores={indicadores} />
 
       <CartaoGrafico
-        titulo="Valor pago por mês"
-        subtitulo="Soma do valor pago (já com descontos) das compras de cada mês"
+        titulo="Valor por mês"
+        subtitulo="Valor pago e descontos de cada mês · a altura da barra é o valor bruto"
         vazio={semCompras}
         tabela={<TabelaEvolucaoMensal meses={indicadores.por_mes} />}
       >

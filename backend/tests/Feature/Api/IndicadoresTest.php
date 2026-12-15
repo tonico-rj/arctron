@@ -92,6 +92,8 @@ class IndicadoresTest extends TestCase
             'media_valor_total' => '175.00',
             'soma_valor_desconto' => '40.00',
             'media_valor_desconto' => '10.00',
+            // 40 / 700 = 5,714...%
+            'percentual_desconto' => '5.71',
             'soma_valor_final' => '660.00',
             'media_valor_final' => '165.00',
             'media_valor_final_por_cliente' => '220.00',

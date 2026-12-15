@@ -1,13 +1,14 @@
 import { NavLink, Route, Routes, useLocation } from 'react-router'
 import { StatusApi } from './componentes/StatusApi'
 import { BarraFiltros } from './filtros/BarraFiltros'
+import { Clientes } from './paginas/Clientes'
 import { Compras } from './paginas/Compras'
 import { Painel } from './paginas/Painel'
 import './App.css'
 
 function App() {
   // As abas carregam os filtros atuais (?periodo=...&uf=...) para a outra página
-  const { search } = useLocation()
+  const { pathname, search } = useLocation()
   const filtrosDaUrl = new URLSearchParams(search)
   filtrosDaUrl.delete('pagina')
   const consulta = filtrosDaUrl.size > 0 ? `?${filtrosDaUrl}` : ''
@@ -24,15 +25,18 @@ function App() {
             Painel
           </NavLink>
           <NavLink to={`/compras${consulta}`}>Compras</NavLink>
+          <NavLink to={`/clientes${consulta}`}>Clientes</NavLink>
         </nav>
         <StatusApi />
       </header>
 
       <main className="conteudo">
-        <BarraFiltros />
+        {/* Na aba Clientes o período e os filtros de compra não se aplicam */}
+        <BarraFiltros apenasClientes={pathname === '/clientes'} />
         <Routes>
           <Route path="/" element={<Painel />} />
           <Route path="/compras" element={<Compras />} />
+          <Route path="/clientes" element={<Clientes />} />
           <Route path="*" element={<p>Página não encontrada.</p>} />
         </Routes>
       </main>

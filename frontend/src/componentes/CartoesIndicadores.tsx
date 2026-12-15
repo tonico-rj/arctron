@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Indicadores } from '../api/tipos'
-import { formatarDesconto, formatarInteiro, formatarMoeda, temDesconto } from '../formatacao'
+import { formatarDesconto, formatarInteiro, formatarMoeda, formatarPercentual, temDesconto } from '../formatacao'
 import './CartoesIndicadores.css'
 
 /**
@@ -34,9 +34,15 @@ export function CartoesIndicadores({ indicadores }: { indicadores: Indicadores }
         rotulo="Descontos"
         valor={<span className={temDesconto(compras.soma_valor_desconto) ? 'desconto' : undefined}>{formatarDesconto(compras.soma_valor_desconto)}</span>}
       >
-        Em {formatarInteiro(compras.quantidade_com_desconto)} compras · média{' '}
-        <span className={temDesconto(compras.media_valor_desconto) ? 'desconto' : undefined}>
-          {formatarDesconto(compras.media_valor_desconto)}
+        <span className="indicador__linha">
+          {formatarPercentual(compras.percentual_desconto)} do valor bruto · {formatarInteiro(compras.quantidade_com_desconto)}{' '}
+          {compras.quantidade_com_desconto === 1 ? 'compra' : 'compras'}
+        </span>
+        <span className="indicador__linha">
+          Média{' '}
+          <span className={temDesconto(compras.media_valor_desconto) ? 'desconto' : undefined}>
+            {formatarDesconto(compras.media_valor_desconto)}
+          </span>
         </span>
       </Indicador>
 
