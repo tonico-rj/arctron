@@ -91,8 +91,8 @@ webhook. O projeto inclui uma loja de demonstração já configurada (opcional):
 docker compose --profile woocommerce up -d
 ```
 
-Na primeira vez leva alguns minutos (instala WordPress, WooCommerce, produtos e
-webhooks). Acompanhe com `docker compose logs -f woocommerce-cli` até aparecer
+Na primeira vez leva alguns minutos (instala WordPress e WooCommerce em português,
+produtos com imagens e webhooks). Acompanhe com `docker compose logs -f woocommerce-cli` até aparecer
 "Loja pronta".
 
 | Endereço | Uso |

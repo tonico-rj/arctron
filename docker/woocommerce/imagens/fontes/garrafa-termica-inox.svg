@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="fundo" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#f1f5f3"/><stop offset="1" stop-color="#d8e2dd"/></radialGradient>
+    <linearGradient id="inox" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8e979e"/><stop offset="0.18" stop-color="#e9edf0"/><stop offset="0.35" stop-color="#b7bfc5"/>
+      <stop offset="0.6" stop-color="#d4dadf"/><stop offset="0.85" stop-color="#9aa3aa"/><stop offset="1" stop-color="#7b848b"/>
+    </linearGradient>
+    <linearGradient id="tampa" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2d31"/><stop offset="0.3" stop-color="#4a4e54"/><stop offset="1" stop-color="#1e2024"/></linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#fundo)"/>
+  <ellipse cx="400" cy="712" rx="150" ry="18" fill="#000" opacity="0.12"/>
+  <rect x="330" y="88" width="140" height="95" rx="18" fill="url(#tampa)"/>
+  <path d="M330 120 L470 120 M330 150 L470 150" stroke="#5b6066" stroke-width="3"/>
+  <path d="M345 183 L455 183 L455 215 Q520 250 520 320 L520 670 Q520 705 485 705 L315 705 Q280 705 280 670 L280 320 Q280 250 345 215 Z" fill="url(#inox)"/>
+  <rect x="280" y="590" width="240" height="14" fill="#8a9399" opacity="0.5"/>
+  <rect x="315" y="380" width="170" height="110" rx="10" fill="#2e6f5e" opacity="0.92"/>
+  <text x="400" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#e8f2ee" letter-spacing="3">TÉRMICA</text>
+  <text x="400" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#cfe3dc">750 ml</text>
+</svg>

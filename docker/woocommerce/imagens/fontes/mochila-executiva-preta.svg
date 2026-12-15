@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="fundo" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#f3f4f6"/><stop offset="1" stop-color="#dcdfe4"/></radialGradient>
+    <linearGradient id="corpo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34373c"/><stop offset="1" stop-color="#1b1d20"/></linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#fundo)"/>
+  <ellipse cx="400" cy="700" rx="210" ry="22" fill="#000" opacity="0.1"/>
+  <path d="M232 190 Q170 360 205 640" stroke="#1f2124" stroke-width="30" fill="none" stroke-linecap="round"/>
+  <path d="M568 190 Q630 360 595 640" stroke="#1f2124" stroke-width="30" fill="none" stroke-linecap="round"/>
+  <path d="M340 140 Q340 95 400 95 Q460 95 460 140" stroke="#26282c" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <rect x="215" y="135" width="370" height="555" rx="70" fill="url(#corpo)"/>
+  <path d="M250 230 Q400 190 550 230" stroke="#56595f" stroke-width="5" fill="none"/>
+  <rect x="265" y="400" width="270" height="230" rx="40" fill="#25272b" stroke="#3f4248" stroke-width="5"/>
+  <path d="M290 440 L510 440" stroke="#6b6f76" stroke-width="5" stroke-linecap="round"/>
+  <rect x="482" y="428" width="16" height="30" rx="5" fill="#9aa0a8"/>
+  <rect x="512" y="218" width="16" height="30" rx="5" fill="#9aa0a8"/>
+  <rect x="320" y="300" width="160" height="40" rx="8" fill="#2c2f33" stroke="#45484e" stroke-width="3"/>
+  <text x="400" y="328" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#8f949b" letter-spacing="4">ARCTRON</text>
+</svg>

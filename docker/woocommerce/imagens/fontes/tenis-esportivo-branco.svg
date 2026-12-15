@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="fundo" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#eef3f6"/><stop offset="1" stop-color="#d6e0e7"/></radialGradient>
+    <linearGradient id="cabedal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6eaee"/></linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#fundo)"/>
+  <ellipse cx="410" cy="598" rx="320" ry="22" fill="#000" opacity="0.1"/>
+  <!-- cabedal -->
+  <path d="M100 508 Q92 400 124 324 Q138 302 166 314 Q212 344 256 348 Q282 298 332 262 Q357 248 372 270 L396 300 Q470 368 562 404 Q692 444 726 482 Q737 500 728 508 Z" fill="url(#cabedal)" stroke="#c5cdd5" stroke-width="4" stroke-linejoin="round"/>
+  <!-- biqueira e contraforte -->
+  <path d="M572 408 Q692 446 726 482 Q737 500 728 508 L610 508 Q600 450 572 408 Z" fill="#e1e6eb"/>
+  <path d="M100 508 Q92 420 118 345 Q150 360 170 420 Q180 470 175 508 Z" fill="#e1e6eb"/>
+  <!-- língua -->
+  <path d="M256 348 Q282 298 332 262 Q357 248 372 270 L340 300 Q300 330 280 360 Z" fill="#f4f6f8" stroke="#c5cdd5" stroke-width="3"/>
+  <!-- ilhoses e cadarços -->
+  <path d="M286 352 Q400 392 540 418" stroke="#c5cdd5" stroke-width="3" fill="none"/>
+  <g stroke="#3a4048" stroke-width="7" stroke-linecap="round">
+    <path d="M300 318 L322 350"/><path d="M335 330 L356 362"/><path d="M372 342 L392 374"/>
+    <path d="M410 354 L428 386"/><path d="M448 365 L465 396"/>
+  </g>
+  <!-- faixa decorativa -->
+  <path d="M190 470 Q320 400 480 452" stroke="#3f74d6" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <!-- aba do calcanhar -->
+  <rect x="112" y="318" width="22" height="58" rx="8" fill="#3f74d6" transform="rotate(-12 123 347)"/>
+  <!-- sola -->
+  <path d="M88 506 L718 506 Q748 510 744 540 Q740 562 712 562 L112 562 Q86 560 86 534 Z" fill="#fafbfc" stroke="#c5cdd5" stroke-width="4"/>
+  <path d="M96 556 L716 556 Q738 556 734 572 Q730 582 708 582 L118 582 Q96 580 96 566 Z" fill="#4a535d"/>
+  <g stroke="#6b757f" stroke-width="5">
+    <path d="M160 570 L170 582"/><path d="M220 570 L230 582"/><path d="M280 570 L290 582"/><path d="M340 570 L350 582"/>
+    <path d="M400 570 L410 582"/><path d="M460 570 L470 582"/><path d="M520 570 L530 582"/><path d="M580 570 L590 582"/><path d="M640 570 L650 582"/>
+  </g>
+</svg>

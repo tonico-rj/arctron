@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="fundo" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#f4f7fb"/><stop offset="1" stop-color="#dfe6ef"/></radialGradient>
+    <linearGradient id="tecido" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b7be0"/><stop offset="1" stop-color="#2459b3"/></linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#fundo)"/>
+  <ellipse cx="400" cy="690" rx="230" ry="22" fill="#000" opacity="0.08"/>
+  <path d="M300 150 Q400 200 500 150 L640 215 L700 345 L600 385 L575 330 L575 660 Q400 680 225 660 L225 330 L200 385 L100 345 L160 215 Z" fill="url(#tecido)"/>
+  <path d="M300 150 Q400 225 500 150 Q470 150 455 158 Q400 190 345 158 Q330 150 300 150 Z" fill="#1d4a96"/>
+  <path d="M225 330 L225 300 M575 330 L575 300" stroke="#1d4a96" stroke-width="4" opacity="0.6"/>
+  <path d="M200 385 L100 345 L110 322 L210 362 Z M600 385 L700 345 L690 322 L590 362 Z" fill="#1f50a3"/>
+  <path d="M240 640 Q400 658 560 640" stroke="#1d4a96" stroke-width="4" fill="none" opacity="0.6"/>
+  <path d="M330 260 Q360 420 320 620" stroke="#fff" stroke-width="10" fill="none" opacity="0.07"/>
+</svg>

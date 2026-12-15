@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="fundo" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#f7f4ef"/><stop offset="1" stop-color="#e6e0d6"/></radialGradient>
+    <linearGradient id="copa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3c40"/><stop offset="1" stop-color="#1d1d20"/></linearGradient>
+    <linearGradient id="aba" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c2c30"/><stop offset="1" stop-color="#0f0f11"/></linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#fundo)"/>
+  <ellipse cx="430" cy="600" rx="290" ry="26" fill="#000" opacity="0.1"/>
+  <!-- copa -->
+  <path d="M150 505 Q138 262 370 222 Q560 192 616 360 Q632 425 628 505 Q390 530 150 505 Z" fill="url(#copa)"/>
+  <path d="M370 224 Q318 330 330 512 M370 224 Q468 300 492 516" stroke="#4c4c51" stroke-width="5" fill="none"/>
+  <ellipse cx="371" cy="223" rx="22" ry="11" fill="#48484d"/>
+  <circle cx="230" cy="380" r="9" fill="#55555a"/>
+  <!-- faixa da base -->
+  <path d="M146 503 Q390 528 630 503 L630 538 Q390 563 146 538 Z" fill="#161618"/>
+  <path d="M156 522 Q390 546 620 522" stroke="#3d3d41" stroke-width="3" fill="none" stroke-dasharray="10 8"/>
+  <!-- aba curva à frente -->
+  <path d="M540 512 Q660 486 770 548 Q770 566 740 574 Q640 590 540 556 Z" fill="url(#aba)"/>
+  <path d="M556 548 Q650 572 744 560" stroke="#3a3a3e" stroke-width="3" fill="none" stroke-dasharray="9 7"/>
+</svg>

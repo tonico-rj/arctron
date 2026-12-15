@@ -48,3 +48,19 @@ add_action('phpmailer_init', function ($mailer) {
     $mailer->SMTPAuth = false;
     $mailer->SMTPAutoTLS = false;
 });
+
+// Frases do WooCommerce que ainda não têm tradução no pacote pt_BR
+add_filter('ngettext_woocommerce', function ($traducao, $singular, $plural, $quantidade) {
+    $frases = ['Category:' => ['Categoria:', 'Categorias:'], 'Tag:' => ['Tag:', 'Tags:']];
+
+    return isset($frases[$singular]) ? $frases[$singular][$quantidade === 1 ? 0 : 1] : $traducao;
+}, 10, 4);
+add_filter('gettext_woocommerce', function ($traducao, $texto) {
+    return ['Category:' => 'Categoria:', 'Categories:' => 'Categorias:'][$texto] ?? $traducao;
+}, 10, 2);
+
+// O modelo de bloco da página de produto traz o prefixo "Category: " fixo no HTML
+// (não passa pela tradução), então o trocamos na renderização do bloco.
+add_filter('render_block_core/post-terms', function ($html) {
+    return strtr($html, ['Category: ' => 'Categoria: ', 'Tags: ' => 'Etiquetas: ']);
+});

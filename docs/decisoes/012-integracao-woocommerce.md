@@ -52,6 +52,15 @@ português, produtos, frete fixo, cupom `ARCTRON10`, pagamento na entrega,
 campo CPF no checkout e os dois webhooks já apontando para a API. Tudo é
 configurado por script (`docker/woocommerce/preparar.sh`), sem passos manuais.
 
+Para a loja parecer real, ela usa o tema Twenty Twenty-Five com tradução pt_BR,
+páginas e endereços em português (`/loja`, `/produto`, `/categoria`,
+`/finalizar-compra`) e produtos com descrição, categoria e imagem
+(`docker/woocommerce/produtos.php`). As imagens são ilustrações próprias em SVG
+(`docker/woocommerce/imagens/fontes`), convertidas para PNG por
+`imagens/gerar.mjs`. Assim o repositório não depende de fotos de terceiros nem
+de licenças de banco de imagens. Os scripts são idempotentes: rodar o
+`woocommerce-cli` de novo atualiza uma loja existente.
+
 O WooCommerce entrega webhooks pelo seu agendador de tarefas, que depende do
 WP-Cron (disparado por visitas à loja). O serviço `woocommerce-agendador`
 executa essas tarefas a cada 5 segundos, como um cron do sistema em produção.

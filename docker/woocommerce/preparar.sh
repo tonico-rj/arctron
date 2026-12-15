@@ -19,15 +19,38 @@ if ! wp core is-installed 2>/dev/null; then
   wp rewrite structure '/%postname%/' --hard
 fi
 
-if ! wp plugin is-active woocommerce 2>/dev/null; then
-  echo "==> Instalando o WooCommerce"
-  wp plugin install woocommerce --activate
-fi
-
-echo "==> Traduzindo a loja para português"
+# A tradução é instalada antes de ativar o WooCommerce: as páginas da loja
+# (Loja, Carrinho, Finalizar compra...) são criadas na ativação, no idioma do site.
+echo "==> Traduzindo o WordPress para português"
 wp language core is-installed pt_BR || wp language core install pt_BR
 wp site switch-language pt_BR
+# Tema com tradução para português (o tema padrão mais novo ainda não tem)
+wp theme activate twentytwentyfive --quiet
+wp language theme install twentytwentyfive pt_BR
+
+if ! wp plugin is-installed woocommerce; then
+  echo "==> Instalando o WooCommerce"
+  wp plugin install woocommerce
+fi
 wp language plugin install woocommerce pt_BR
+wp plugin is-active woocommerce || wp plugin activate woocommerce
+
+echo "==> Páginas e textos em português"
+wp eval-file /scripts/paginas.php
+
+# Conteúdo de exemplo do WordPress ("Olá, mundo!", "Página exemplo")
+for endereco in hello-world sample-page ola-mundo pagina-exemplo; do
+  id=$(wp post list --post_type=post,page --name="$endereco" --field=ID)
+  if [ -n "$id" ]; then
+    wp post delete "$id" --force --quiet
+  fi
+done
+
+# A vitrine de produtos é a página inicial
+wp option update show_on_front page --quiet
+wp option update page_on_front "$(wp option get woocommerce_shop_page_id)" --quiet
+wp option update blogdescription 'Roupas, calçados e acessórios' --quiet
+wp rewrite flush --hard --quiet
 
 echo "==> Configurando a loja (Brasil, Real, pagamento na entrega)"
 wp option update woocommerce_default_country 'BR:RJ'
@@ -47,20 +70,8 @@ if [ "$total" = "0" ]; then
     --settings='{"title":"Frete fixo","cost":"20"}' --user=admin >/dev/null
 fi
 
-total=$(wp wc product list --user=admin --format=count)
-if [ "$total" = "0" ]; then
-  echo "==> Criando produtos"
-  while IFS='|' read -r nome preco; do
-    wp wc product create --name="$nome" --regular_price="$preco" --status=publish --user=admin --porcelain >/dev/null
-  done <<'PRODUTOS'
-Camiseta Básica Azul|59.90
-Moletom Canguru Cinza|189.90
-Boné Aba Curva Preto|79.90
-Tênis Esportivo Branco|349.90
-Mochila Executiva Preta|229.90
-Garrafa Térmica Inox|99.90
-PRODUTOS
-fi
+echo "==> Produtos (descrição, categoria e imagem)"
+wp eval-file /scripts/produtos.php
 
 total=$(wp wc shop_coupon list --user=admin --format=count)
 if [ "$total" = "0" ]; then
