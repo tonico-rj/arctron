@@ -136,6 +136,28 @@ filtros) e `meta` (total, página atual, última página).
 
 Retorna a compra com cliente e produtos, ou `404` se não existir.
 
+### Indicadores — `GET /api/indicadores`
+
+Dados agregados das compras. Aceita **todos os filtros** da listagem (período,
+cliente, UF, valor...), mais `limite` (1 a 50, padrão 10) para os rankings.
+
+```
+http://localhost:8000/api/indicadores
+http://localhost:8000/api/indicadores?data_inicio=2026-12-01&data_fim=2026-12-31&limite=5
+```
+
+| Bloco         | Conteúdo |
+|---------------|----------|
+| `compras`     | quantidade; soma e média do valor total, do desconto e do valor final; média por cliente |
+| `produtos`    | produtos distintos, unidades vendidas, valor total e preço médio unitário |
+| `por_cliente` | ranking de clientes pelo valor pago |
+| `por_produto` | ranking de produtos pelo valor vendido |
+| `por_uf`      | vendas por estado (`uf: null` = cliente sem localização) |
+| `por_mes`     | evolução mensal |
+
+Resultados ficam em cache por até 10 minutos e são atualizados a cada compra
+registrada pela API. Fórmulas em [docs/decisoes/009](docs/decisoes/009-indicadores.md).
+
 ### Verificando o ambiente
 
 ```sh

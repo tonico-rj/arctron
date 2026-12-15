@@ -50,6 +50,10 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   Integrações (WooCommerce) devem converter seu payload para `DadosCompra` e reutilizá-la.
 - Fluxo de leitura: `ListarComprasRequest::paraFiltros()` -> `App\Consultas\FiltrosCompras`
   -> `App\Consultas\ConsultarCompras` (filtros LIKE escapados, paginação). Ver `docs/decisoes/008`.
+- Filtros compartilhados: `FiltrosComprasRequest` (base) e `App\Consultas\FiltrarCompras`
+  (colunas sempre qualificadas com `compras.`), usados pela listagem e pelos indicadores.
+- `App\Consultas\CalcularIndicadores`: agregações em SQL (ROUND 2 casas) com cache versionado,
+  invalidado pelo listener síncrono `InvalidarCacheIndicadores`. Ver `docs/decisoes/009`.
 - `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
 - Fuso `America/Sao_Paulo`; datas recebidas são convertidas antes de gravar.
 - Após alterar Jobs/Listeners/Mailables: `docker compose restart fila`.
