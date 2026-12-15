@@ -12,7 +12,7 @@ describe('rankings', () => {
   it('usa o valor bruto no ranking de produtos e flexiona o plural', () => {
     const [camiseta, bone] = rankingProdutos(indicadoresExemplo)
     expect(camiseta.valor).toBe(1000)
-    expect(camiseta.complemento).toBe('4 unidades em 2 compras')
-    expect(bone.complemento).toBe('1 unidade em 1 compra')
+    expect(camiseta.complemento).toBe('4 un. em 2 compras')
+    expect(bone.complemento).toBe('1 un. em 1 compra')
   })
 })

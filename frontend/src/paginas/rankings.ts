@@ -26,7 +26,7 @@ export function rankingProdutos(indicadores: Indicadores): ItemRanking[] {
   return indicadores.por_produto.map((linha) => ({
     chave: String(linha.produto.id),
     rotulo: linha.produto.nome,
-    complemento: `${plural(linha.quantidade_vendida, 'unidade', 'unidades')} em ${plural(linha.quantidade_compras, 'compra', 'compras')}`,
+    complemento: `${plural(linha.quantidade_vendida, 'un.', 'un.')} em ${plural(linha.quantidade_compras, 'compra', 'compras')}`,
     valor: Number(linha.soma_valor_total),
     valorFormatado: formatarMoeda(linha.soma_valor_total),
     detalhes: [
