@@ -115,7 +115,7 @@ docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido [CUPO
 
 ## Integração contínua
 
-`.github/workflows/integracao-continua.yml` (PRs e push na `main`): backend com Pint, Larastan
+`.github/workflows/integracao-continua.yml` (todo push; resultado aparece no PR): backend com Pint, Larastan
 e testes no MySQL 8.4; frontend com build, oxlint e Vitest. Rode o mesmo localmente antes de
 abrir PR. Ver `docs/decisoes/015`.
 

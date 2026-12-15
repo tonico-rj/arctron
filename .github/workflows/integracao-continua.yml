@@ -1,11 +1,12 @@
-# Roda a cada push e pull request: testes, estilo e análise estática do
-# backend e do frontend. Ver docs/decisoes/015.
+# Roda a cada push, em qualquer branch: testes, estilo e análise estática do
+# backend e do frontend. O resultado aparece no pull request da branch.
+# Ver docs/decisoes/015.
 name: Integração contínua
 
 on:
   push:
-    branches: [main]
-  pull_request:
+  # Permite rodar de novo pela aba Actions do GitHub
+  workflow_dispatch:
 
 # Um novo push na mesma branch cancela a execução anterior
 concurrency:

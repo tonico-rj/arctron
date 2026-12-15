@@ -343,7 +343,7 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 
 ## Integração contínua
 
-A cada pull request e push na `main`, o GitHub Actions roda
+A cada push (o resultado aparece no pull request), o GitHub Actions roda
 ([workflow](.github/workflows/integracao-continua.yml)):
 
 | Backend | Frontend |

@@ -8,8 +8,10 @@ verde sem rodar nada localmente.
 
 ## Decisão
 
-- Workflow `.github/workflows/integracao-continua.yml`, em todo pull request e
-  em todo push na `main`, com dois jobs em paralelo:
+- Workflow `.github/workflows/integracao-continua.yml` em todo push, de qualquer
+  branch (o resultado aparece no pull request da branch; como o repositório não
+  recebe forks, não é preciso disparar também em `pull_request`, o que duplicaria
+  as execuções), com dois jobs em paralelo:
   - **Backend:** PHP 8.4 com as mesmas extensões da imagem Docker, MySQL 8.4
     como serviço (os testes dependem de colunas geradas e CHECK constraints,
     ver decisão 004), Pint (`--test`), Larastan e `php artisan test`.
