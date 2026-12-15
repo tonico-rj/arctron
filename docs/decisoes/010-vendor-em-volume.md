@@ -1,4 +1,4 @@
-# 010 — Dependências PHP em volume do Docker
+# 010 — Dependências em volume do Docker
 
 ## Contexto
 
@@ -16,6 +16,9 @@ cerca de 15 segundos.
   (primeira subida) **ou** quando o `composer.lock` mudou desde a última
   instalação (hash guardado em `vendor/.hash-composer-lock`). Assim um
   `git pull` com pacotes novos não exige nenhum passo manual.
+- O mesmo vale para `frontend/node_modules` (volume `node_modules_frontend`).
+  O container do frontend roda `npm install` a cada subida, o que já
+  instala pacotes novos do `package-lock.json`.
 
 ## Resultado
 
@@ -24,11 +27,13 @@ cerca de 15 segundos.
 | Inicialização do Laravel   | 15,5 s | 0,45 s |
 | Requisição à API           | 5–7 s  | 0,2–0,3 s |
 | Suíte de testes            | minutos | ~30 s |
+| Testes do frontend (Vitest) | ~2 min (e falhas por tempo esgotado) | ~4 s |
 
 ## Consequências
 
 - O editor (VS Code) não enxerga automaticamente as bibliotecas instaladas no
   volume, o que afeta só o autocompletar. Para copiá-las para o host:
-  `docker compose cp api:/var/www/html/vendor backend/`.
+  `docker compose cp api:/var/www/html/vendor backend/` e
+  `docker compose cp frontend:/app/node_modules frontend/`.
 - `docker compose down -v` apaga o volume; na subida seguinte as dependências
   são reinstaladas automaticamente.

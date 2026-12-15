@@ -1,0 +1,47 @@
+// Hooks de acesso aos dados (TanStack Query: cache, nova tentativa e
+// "manter os dados anteriores" enquanto um novo filtro carrega).
+
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { filtrosParaApi, type Filtros } from '../filtros/filtros'
+import { buscarJson } from './cliente'
+import type { Compra, Indicadores, RespostaPaginada } from './tipos'
+
+export function useIndicadores(filtros: Filtros) {
+  const parametros = filtrosParaApi(filtros)
+  parametros.set('limite', '10')
+
+  return useQuery({
+    queryKey: ['indicadores', parametros.toString()],
+    queryFn: () => buscarJson<{ data: Indicadores }>('/indicadores', parametros).then((r) => r.data),
+    // Ao trocar o filtro, o painel continua exibindo os números anteriores
+    // (esmaecidos) até os novos chegarem, sem "piscar" a tela
+    placeholderData: keepPreviousData,
+  })
+}
+
+export interface OrdenacaoCompras {
+  ordenar_por: 'data_compra' | 'valor_total' | 'valor_final' | 'codigo_referencia'
+  direcao: 'asc' | 'desc'
+}
+
+export function useCompras(filtros: Filtros, ordenacao: OrdenacaoCompras, pagina: number) {
+  const parametros = filtrosParaApi(filtros)
+  parametros.set('ordenar_por', ordenacao.ordenar_por)
+  parametros.set('direcao', ordenacao.direcao)
+  parametros.set('page', String(pagina))
+  parametros.set('por_pagina', '15')
+
+  return useQuery({
+    queryKey: ['compras', parametros.toString()],
+    queryFn: () => buscarJson<RespostaPaginada<Compra>>('/compras', parametros),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useCompra(id: number | null) {
+  return useQuery({
+    queryKey: ['compra', id],
+    queryFn: () => buscarJson<{ data: Compra }>(`/compras/${id}`).then((r) => r.data),
+    enabled: id !== null,
+  })
+}

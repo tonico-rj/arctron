@@ -65,6 +65,22 @@ docker compose exec api php artisan migrate:fresh --seed
 
 > ⚠️ `migrate:fresh` apaga todas as tabelas antes de recriá-las.
 
+## Painel (frontend)
+
+Em http://localhost:5173:
+
+- **Painel:** totais em destaque (valor pago, compras, descontos, clientes e
+  produtos vendidos), evolução mensal do valor pago e rankings dos clientes,
+  produtos e estados. Cada gráfico tem o botão **Tabela** com os números exatos.
+- **Compras:** listagem com ordenação por coluna, paginação e detalhe da compra
+  (clique no código).
+- **Filtros** (período, estado, busca e "Mais filtros": código, nome, e-mail,
+  CPF e faixa de valor) valem para as duas abas e ficam na URL: recarregar ou
+  compartilhar o link mantém o mesmo recorte.
+- Descontos aparecem negativos e em vermelho; no banco eles são sempre positivos.
+
+Decisões de visualização em [docs/decisoes/011](docs/decisoes/011-painel-frontend.md).
+
 ## API
 
 ### Documentação interativa (Swagger / OpenAPI)
@@ -192,14 +208,19 @@ docker compose exec api php artisan test
 ```sh
 docker compose logs -f api fila     # logs da API e do worker
 docker compose restart fila         # reinicia o worker (após alterar Jobs)
+docker compose exec api php artisan test      # testes do backend
+docker compose exec frontend npm test         # testes do frontend
+docker compose exec frontend npm run lint     # análise estática do frontend
 docker compose down                 # para o ambiente
 docker compose down -v              # para e APAGA os dados (banco e fila)
 ```
 
-> **Autocompletar no editor:** as bibliotecas PHP (`vendor/`) ficam num volume
-> do Docker, por desempenho ([decisão 010](docs/decisoes/010-vendor-em-volume.md)).
-> Para o VS Code enxergá-las, copie-as para o host:
-> `docker compose cp api:/var/www/html/vendor backend/`
+> **Autocompletar no editor:** as bibliotecas (`backend/vendor` e
+> `frontend/node_modules`) ficam em volumes do Docker, por desempenho
+> ([decisão 010](docs/decisoes/010-vendor-em-volume.md)). Para o VS Code
+> enxergá-las, copie-as para o host:
+> `docker compose cp api:/var/www/html/vendor backend/` e
+> `docker compose cp frontend:/app/node_modules frontend/`
 
 > **Linux:** para criar arquivos com `artisan make:*` sem ficarem com dono root,
 > use `docker compose exec -u www-data api php artisan ...`.

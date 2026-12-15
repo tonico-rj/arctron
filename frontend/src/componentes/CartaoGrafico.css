@@ -1,0 +1,88 @@
+.cartao-grafico {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 20px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  min-width: 0;
+}
+
+.cartao-grafico__cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cartao-grafico__titulo {
+  font-size: 15px;
+}
+
+.cartao-grafico__subtitulo {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+.cartao-grafico__vazio {
+  margin: 24px 0;
+  text-align: center;
+  color: var(--texto-secundario);
+}
+
+.cartao-grafico__tabela {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.alternador {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.alternador button {
+  padding: 2px 10px;
+  font-size: 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--texto-secundario);
+  cursor: pointer;
+}
+
+.alternador button[aria-pressed='true'] {
+  background: var(--realce);
+  color: var(--texto);
+  font-weight: 600;
+}
+
+/* Tabelas simples usadas como alternativa aos gráficos */
+.tabela-simples {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabela-simples th,
+.tabela-simples td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--grade);
+  text-align: left;
+}
+
+.tabela-simples th {
+  position: sticky;
+  top: 0;
+  background: var(--superficie);
+  font-weight: 600;
+  color: var(--texto-secundario);
+}
+
+.tabela-simples .numero {
+  text-align: right;
+}
