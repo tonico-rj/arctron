@@ -12,6 +12,10 @@ x-php: &php
   image: arctron-php
   volumes:
     - ./backend:/var/www/html
+    # vendor/ em volume do Docker: no Windows/Mac, ler milhares de arquivos de
+    # bibliotecas pela pasta compartilhada deixava cada requisição ~15x mais
+    # lenta. O código do projeto continua na pasta do host.
+    - vendor_backend:/var/www/html/vendor
   restart: unless-stopped
 
 services:
@@ -116,5 +120,6 @@ services:
     restart: unless-stopped
 
 volumes:
+  vendor_backend:
   dados_mysql:
   dados_rabbitmq:

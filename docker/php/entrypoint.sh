@@ -40,10 +40,21 @@ liberar_escrita() {
 if [ "${PREPARAR_APLICACAO:-0}" = "1" ]; then
     rm -f /tmp/pronto
 
-    # Primeira execução em uma máquina nova: instala dependências
-    if [ ! -f vendor/autoload.php ]; then
+    # Instala as dependências quando:
+    #  - é a primeira execução (volume vendor/ vazio), ou
+    #  - o composer.lock mudou desde a última instalação (ex.: git pull que
+    #    trouxe um pacote novo). O hash da última instalação fica no volume.
+    HASH_LOCK=$(md5sum composer.lock | cut -d' ' -f1)
+    ARQUIVO_HASH=vendor/.hash-composer-lock
+
+    if [ ! -f vendor/autoload.php ] || [ "$(cat "$ARQUIVO_HASH" 2>/dev/null)" != "$HASH_LOCK" ]; then
+        # Volume recém-criado pertence ao root; no Linux o composer roda como www-data
+        if [ "$UID_DONO" != "0" ]; then
+            chown -R www-data:www-data vendor
+        fi
         echo "[preparacao] Instalando dependências do Composer..."
         $EXECUTAR_COMO composer install --no-interaction --prefer-dist
+        echo "$HASH_LOCK" > "$ARQUIVO_HASH"
     fi
 
     if [ ! -f .env ]; then

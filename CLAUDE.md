@@ -90,5 +90,7 @@ docker compose restart fila                  # obrigatório após alterar Jobs
 
 - Testes usam o banco MySQL `arctron_teste` (RefreshDatabase) e fila `sync`
   (ver `backend/phpunit.xml`). O banco é criado por `docker/mysql/criar-banco-testes.sh`.
+- `backend/vendor` fica no volume `vendor_backend` (desempenho no Docker Desktop); o entrypoint
+  reinstala quando o hash do `composer.lock` muda. Ver `docs/decisoes/010`.
 - `docker/php/entrypoint.sh` adapta permissões: no Windows/Mac roda como root;
   no Linux alinha o `www-data` ao UID do dono dos arquivos.
