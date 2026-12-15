@@ -1,0 +1,118 @@
+# Ambiente de desenvolvimento completo do desafio Arctron.
+# Subir tudo:  docker compose up -d --build
+# Portas expostas no host podem ser alteradas por variáveis em um .env na raiz
+# (veja .env.example).
+name: arctron
+
+# Configuração compartilhada entre a API e o worker da fila (mesma imagem)
+x-php: &php
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile
+  image: arctron-php
+  volumes:
+    - ./backend:/var/www/html
+  restart: unless-stopped
+
+services:
+  # API Laravel (PHP-FPM). Prepara a aplicação: composer, .env, migrations.
+  api:
+    <<: *php
+    environment:
+      PREPARAR_APLICACAO: "1"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      # /tmp/pronto é criado pelo entrypoint ao fim da preparação
+      test: ["CMD", "test", "-f", "/tmp/pronto"]
+      interval: 5s
+      timeout: 3s
+      retries: 120
+      start_period: 10s
+
+  # Worker que consome a fila do RabbitMQ (mensagens para usuários etc.)
+  fila:
+    <<: *php
+    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10", "--sleep=3"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Servidor web na frente do PHP-FPM
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${PORTA_API:-8000}:80"
+    volumes:
+      - ./backend:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-arctron}
+      MYSQL_USER: ${DB_USERNAME:-arctron}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    ports:
+      # 3307 no host para não conflitar com um MySQL local já instalado
+      - "${PORTA_MYSQL:-3307}:3306"
+    volumes:
+      - dados_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # Broker de mensagens. Painel em http://localhost:15672 (arctron / secret)
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-arctron}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-secret}
+    ports:
+      - "${PORTA_RABBITMQ_PAINEL:-15672}:15672"
+    volumes:
+      - dados_rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    restart: unless-stopped
+
+  # Captura todos os e-mails enviados. Caixa de entrada em http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${PORTA_MAILPIT:-8025}:8025"
+    restart: unless-stopped
+
+  # Frontend React (Vite dev server com hot reload)
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      # Destino do proxy /api do Vite (rede interna do Docker)
+      VITE_PROXY_DESTINO: http://nginx
+    ports:
+      - "${PORTA_FRONTEND:-5173}:5173"
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - nginx
+    restart: unless-stopped
+
+volumes:
+  dados_mysql:
+  dados_rabbitmq:

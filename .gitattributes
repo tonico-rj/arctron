@@ -1,0 +1,10 @@
+# Força quebra de linha LF em todo o projeto.
+# Sem isso, o Git no Windows converte para CRLF e os scripts .sh
+# quebram dentro dos containers Linux ("/bin/sh^M: not found").
+* text=auto eol=lf
+
+# Arquivos binários: nunca converter
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
