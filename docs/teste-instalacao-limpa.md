@@ -1,0 +1,193 @@
+# Teste de instalação limpa
+
+Passo a passo para baixar o projeto do GitHub numa pasta nova e subir tudo do zero.
+Leva de 15 a 30 minutos, contando a loja WooCommerce e o assistente de IA.
+Os comandos são para o **PowerShell** (o terminal do VS Code).
+
+## Antes de começar: dois cuidados
+
+1. **O nome do projeto Docker é fixo.** O `docker-compose.yml` declara `name: arctron`,
+   então qualquer pasta nova usaria os **mesmos volumes** do ambiente atual (banco,
+   dependências, loja) e o teste não seria do zero.
+   Por isso o passo 3 cria um `.env` com outro nome de projeto. **Não pule esse passo.**
+2. **As portas são as mesmas.** Com o ambiente atual ligado, a pasta nova não sobe
+   (8000, 5173, 3307, 15672, 8025 e 8081 ficam ocupadas). Por isso o passo 1 o desliga.
+
+## 1. Desligar o ambiente atual (sem apagar nada)
+
+```powershell
+cd D:\sites\arctron
+docker compose --profile woocommerce down
+docker compose ps
+```
+
+O `docker compose ps` deve ficar vazio. O `down` **sem `-v`** remove só os containers:
+o banco, a fila e a loja continuam guardados nos volumes. Não precisa fechar o
+Docker Desktop.
+
+## 2. Clonar em outra pasta
+
+```powershell
+cd D:\sites
+git clone https://github.com/tonico-rj/arctron.git arctron-teste
+cd arctron-teste
+```
+
+Anote a hora de início para medir a primeira subida.
+
+## 3. Isolar o projeto (obrigatório antes de subir)
+
+```powershell
+Set-Content -Path .env -Value 'COMPOSE_PROJECT_NAME=arctron-teste' -Encoding ascii
+docker compose config | Select-String '^name:'
+```
+
+**Deve aparecer `name: arctron-teste`.** Se aparecer `name: arctron`, **pare**: o
+`.env` não foi lido (confira se está na raiz da pasta nova, ao lado do
+`docker-compose.yml`).
+
+## 4. Subir o ambiente
+
+```powershell
+docker compose up -d --build
+docker compose logs -f api
+```
+
+Na primeira vez o `api` instala as dependências, cria o `backend/.env`, gera a chave
+e roda as migrations. Quando aparecer `[preparacao] Aplicação pronta.`, aperte
+`Ctrl+C` (isso só sai dos logs, não desliga nada). Depois:
+
+```powershell
+docker compose ps
+```
+
+**Esperado:** todos `Up`, com `api`, `mysql`, `rabbitmq` e `mailpit` como `healthy`.
+Tempo típico: de 1 a 5 minutos.
+
+## 5. Conferir que está no ar
+
+| O que abrir                     | Esperado                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| http://localhost:5173           | Painel abre, com "✓ API conectada" no canto superior direito (ainda sem dados)                |
+| http://localhost:8000/api/saude | `"status":"ok"`, com banco e fila "Conectado"                                                 |
+| http://localhost:8000/docs/api  | Documentação (Swagger) com os grupos Compras, Indicadores, Integrações, Assistente e Ambiente |
+| http://localhost:8025           | Mailpit abre (caixa vazia)                                                                    |
+| http://localhost:15672          | Painel do RabbitMQ (`arctron` / `secret`)                                                     |
+
+## 6. Dados de demonstração
+
+```powershell
+docker compose exec api php artisan migrate:fresh --seed
+```
+
+Atualize o painel: ele deve mostrar **50 compras**, com gráficos, ranking, mapa e,
+na aba **Clientes**, as faixas de dias sem comprar.
+
+Se o número for menor, confira se há **filtro ativo** (Estado, Período ou Busca): os
+filtros ficam na URL e valem para os cartões e gráficos. Clique em **Limpar filtros**.
+Os estados dos clientes são sorteados a cada `--seed`; as 50 compras e os 23 clientes
+são fixos.
+
+## 7. Testes automáticos
+
+```powershell
+docker compose exec api php artisan test
+docker compose exec frontend npm test
+```
+
+**Esperado:** `163 passed` no backend e `49 passed` no frontend. O banco de testes
+(`arctron_teste`) é criado sozinho na primeira subida do MySQL.
+
+Opcional, as verificações que o CI faz:
+
+```powershell
+docker compose exec api vendor/bin/pint --test
+docker compose exec api vendor/bin/phpstan analyse --memory-limit=1G
+docker compose exec frontend sh -c "npm run build && npm run lint"
+```
+
+## 8. Uma compra de ponta a ponta (API, fila e e-mail)
+
+1. Gere um token e copie o valor exibido:
+   ```powershell
+   docker compose exec api php artisan api:gerar-token teste
+   ```
+2. Em http://localhost:8000/docs/api, abra **Registrar uma compra**, clique em **Try it**,
+   cole o token no campo **Token**, troque o `codigo_referencia` para `TESTE-1` e envie.
+   **Esperado: 201.**
+3. Envie de novo, sem mudar nada. **Esperado: 200** com `"duplicada": true`.
+4. Em http://localhost:8025, deve ter chegado o e-mail **"Compra TESTE-1 confirmada"**
+   (ele passa pela fila: API, RabbitMQ, worker e Mailpit).
+5. Atualize o painel: a compra já aparece e os totais mudaram.
+
+## 9. Loja WooCommerce (opcional; a primeira vez leva alguns minutos)
+
+```powershell
+docker compose --profile woocommerce up -d
+docker compose logs -f woocommerce-cli
+```
+
+Quando aparecer **"Loja pronta"**, aperte `Ctrl+C` e:
+
+> Se a loja do ambiente original já esteve aberta neste navegador, use uma **janela
+> anônima**: o cookie de sessão é o mesmo para qualquer loja em `localhost:8081` e pode
+> atrapalhar o cadastro e o login na loja nova.
+
+1. Abra http://localhost:8081/minha-conta e entre com `ana.ribeiro@exemplo.com` /
+   `arctron123` (loja em português, com o checkout já preenchido).
+2. Coloque um **Tênis** no carrinho, aplique o cupom `CALCADOS15` e finalize.
+3. Em alguns segundos a compra aparece no painel como `WC-<número>`, com o desconto em
+   vermelho, e o e-mail de confirmação chega ao Mailpit.
+
+## 10. Assistente de IA (opcional)
+
+1. Abra http://localhost:5173/assistente: deve avisar que **não está configurado**
+   (a pasta nova ainda não tem a chave).
+2. Abra `D:\sites\arctron-teste\backend\.env` no editor, procure a linha
+   `GEMINI_API_KEY=` que **já existe** (perto do fim do arquivo), preencha-a com a sua
+   chave e salve. Não crie uma segunda linha com o mesmo nome: se a variável se repetir,
+   o Laravel usa a última, e uma linha vazia no fim anularia a sua. Não precisa
+   reiniciar nada.
+3. Atualize a página e clique numa pergunta pronta. **Esperado:** resposta em português
+   e a linha "Consultou: ...". Não cole a chave em chats, prints ou no Git.
+
+## Resultado
+
+Marque cada item e anote o que falhar:
+
+| #   | Item                                                   | OK? |
+| --- | ------------------------------------------------------ | --- |
+| 3   | Nome do projeto isolado (`arctron-teste`)              |     |
+| 4   | Ambiente sobe sem passos manuais (tempo: \_\_\_\_ min) |     |
+| 5   | Painel, API, Swagger, Mailpit e RabbitMQ abrem         |     |
+| 6   | `migrate:fresh --seed` e painel com 50 compras         |     |
+| 7   | 163 testes no backend e 49 no frontend                 |     |
+| 8   | Compra: 201, depois 200 e e-mail no Mailpit            |     |
+| 9   | Loja: pedido vira compra no painel                     |     |
+| 10  | Assistente responde com a chave                        |     |
+
+Se algo falhar, guarde a saída destes comandos (sem senhas ou chaves) para
+diagnosticar:
+
+```powershell
+docker compose ps
+docker compose logs --tail 60 api fila nginx frontend mysql
+```
+
+## Limpeza e volta ao ambiente de sempre
+
+**Atenção:** o `down -v` apaga os volumes do projeto da pasta em que for executado.
+Confirme antes que o nome é o do teste, ou você apagaria o banco do ambiente original.
+
+```powershell
+cd D:\sites\arctron-teste
+docker compose config | Select-String '^name:'      # TEM que ser arctron-teste
+docker compose --profile woocommerce down -v
+cd D:\sites
+Remove-Item -Recurse -Force arctron-teste
+cd D:\sites\arctron
+docker compose --profile woocommerce up -d
+```
+
+O ambiente original volta com os dados de antes, porque os volumes dele nunca foram
+tocados.
