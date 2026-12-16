@@ -1,9 +1,11 @@
-import { useIndicadores } from '../api/consultas'
+import { useState } from 'react'
+import { useIndicadores, type TipoTotais } from '../api/consultas'
 import { CartaoGrafico } from '../componentes/CartaoGrafico'
 import { CartaoRanking } from '../componentes/CartaoRanking'
 import { CartoesIndicadores } from '../componentes/CartoesIndicadores'
 import { GraficoEvolucaoMensal, TabelaEvolucaoMensal } from '../componentes/GraficoEvolucaoMensal'
 import { EstadoCarregamento } from '../componentes/EstadoCarregamento'
+import { ListaCompletaTotais } from '../componentes/ListaCompletaTotais'
 import { VendasPorEstado } from '../componentes/mapa/VendasPorEstado'
 import { useFiltros } from '../filtros/useFiltros'
 import { rankingClientes, rankingProdutos } from './rankings'
@@ -12,6 +14,7 @@ import './Painel.css'
 export function Painel() {
   const { filtros } = useFiltros()
   const consulta = useIndicadores(filtros)
+  const [listaAberta, setListaAberta] = useState<TipoTotais | null>(null)
 
   if (!consulta.data) {
     return <EstadoCarregamento erro={consulta.error} aoTentarNovamente={() => consulta.refetch()} />
@@ -41,6 +44,7 @@ export function Painel() {
           itens={rankingClientes(indicadores)}
           cabecalho="Cliente"
           medida="Valor pago"
+          aoVerListaCompleta={() => setListaAberta('clientes')}
         />
 
         <CartaoRanking
@@ -49,8 +53,8 @@ export function Painel() {
           itens={rankingProdutos(indicadores)}
           cabecalho="Produto"
           medida="Valor vendido"
+          aoVerListaCompleta={() => setListaAberta('produtos')}
         />
-
       </div>
 
       <section className="cartao-grafico">
@@ -68,6 +72,8 @@ export function Painel() {
           <VendasPorEstado porUf={indicadores.por_uf} totalValorPago={indicadores.compras.soma_valor_final} />
         )}
       </section>
+
+      <ListaCompletaTotais tipo={listaAberta} aoFechar={() => setListaAberta(null)} />
     </div>
   )
 }

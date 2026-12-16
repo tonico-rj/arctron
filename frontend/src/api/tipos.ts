@@ -99,6 +99,23 @@ export interface Indicadores {
   }[]
 }
 
+/** Uma linha dos totais por cliente (ranking do painel e lista completa) */
+export type TotalCliente = Indicadores['por_cliente'][number]
+
+/** Uma linha dos totais por produto (ranking do painel e lista completa) */
+export type TotalProduto = Indicadores['por_produto'][number]
+
+/** Resposta de /api/indicadores/clientes e /api/indicadores/produtos */
+export interface ListaTotais<T> {
+  data: T[]
+  meta: {
+    current_page: number
+    per_page: number
+    total: number
+    last_page: number
+  }
+}
+
 export type FaixaInatividade = 'ate_30' | 'de_31_a_60' | 'de_61_a_90' | 'mais_de_90'
 
 /** Resposta de /api/indicadores/clientes-inativos */

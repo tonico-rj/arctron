@@ -1,6 +1,6 @@
 # Testes automatizados
 
-O que cada teste do projeto verifica. São **161 testes no backend** (PHPUnit) e **49 no
+O que cada teste do projeto verifica. São **171 testes no backend** (PHPUnit) e **52 no
 frontend** (Vitest e Testing Library). Os nomes abaixo vêm das próprias suítes, e os
 números batem com a saída de `php artisan test` e `npm test`.
 
@@ -25,13 +25,14 @@ O CI do GitHub roda os dois a cada push ([workflow](../.github/workflows/integra
 - **Frontend com a API simulada.** O `fetch` é substituído por respostas de teste
   ([renderizar.tsx](../frontend/src/testes/renderizar.tsx)).
 
-## Backend: 161 testes
+## Backend: 171 testes
 
 | Área | Testes | Arquivo |
 |------|-------:|---------|
 | [Registro de compras](#registro-de-compras) | 28 | `Feature/Api/RegistrarCompraTest.php` |
 | [Consulta de compras](#consulta-de-compras) | 35 | `Feature/Api/ListarComprasTest.php` |
 | [Indicadores](#indicadores) | 16 | `Feature/Api/IndicadoresTest.php` |
+| [Totais por cliente e por produto](#totais-por-cliente-e-por-produto) | 10 | `Feature/Api/TotaisTest.php` |
 | [Clientes sem comprar](#clientes-sem-comprar) | 10 | `Feature/Api/ClientesInativosTest.php` |
 | [Assistente de IA](#assistente-de-ia) | 13 | `Feature/Api/AssistenteTest.php` |
 | [Integração WooCommerce](#integração-woocommerce) | 17 | `Feature/Integracoes/WebhookWooCommerceTest.php`, `Unit/ConversorPedidoTest.php` |
@@ -101,6 +102,18 @@ e cada caso conta como um teste. Por isso o total passa do número de métodos.
 - **Cache:** o resultado fica em cache, e uma compra registrada pela API invalida o cache.
 - **Filtros inválidos (3 casos):** limite zero, limite acima de 50 e data final antes da
   inicial.
+
+### Totais por cliente e por produto
+
+`GET /api/indicadores/clientes` e `/produtos` ([TotaisTest](../backend/tests/Feature/Api/TotaisTest.php))
+
+- **Cálculos conferidos à mão** por cliente (compras, bruto, descontos, valor pago e
+  ticket médio) e por produto (unidades, valor vendido, média por compra e preço médio).
+- **Lista completa:** vai além do limite de 10 do ranking dos indicadores.
+- **Paginação:** a ordem se mantém entre as páginas.
+- **Consistência:** os números são os mesmos dos rankings de `GET /api/indicadores`.
+- **Filtros:** respeita estado e período; sem compras no filtro, a lista vem vazia.
+- **Paginação inválida (3 casos):** zero itens por página, mais de 100 e página zero.
 
 ### Clientes sem comprar
 
@@ -188,18 +201,18 @@ Swagger gerado do código não fica desatualizado.
 - **Dinheiro (3):** converte para centavos sem erro de `float`, converte de centavos para
   decimal e formata em reais.
 
-## Frontend: 49 testes
+## Frontend: 52 testes
 
 Ficam ao lado de cada arquivo, em `frontend/src/**/*.test.ts(x)`.
 
 | Arquivo | Testes | O que verifica |
 |---------|-------:|----------------|
-| `paginas/Painel.test.tsx` | 4 | Mostra os indicadores com o desconto negativo e em destaque; mostra o valor por mês com a legenda de valor pago e desconto; repassa os filtros da URL para a API; exibe a mensagem de erro da API |
+| `paginas/Painel.test.tsx` | 6 | Mostra os indicadores com o desconto negativo e em destaque; mostra o valor por mês com a legenda de valor pago e desconto; repassa os filtros da URL para a API; exibe a mensagem de erro da API; abre a lista completa de clientes com os filtros e a paginação (a posição continua na página 2); abre a lista de produtos depois de fechar a de clientes |
 | `paginas/Compras.test.tsx` | 3 | Lista as compras com CPF formatado e desconto negativo; ordena pela coluna clicada e inverte a direção no segundo clique; avisa quando nenhuma compra corresponde aos filtros |
 | `paginas/Clientes.test.tsx` | 1 | Repassa a busca e o estado da URL, mas não o período |
 | `paginas/Assistente.test.tsx` | 4 | Envia a pergunta com o histórico e mostra a resposta formatada; pergunta pela sugestão e limpa com "Nova conversa"; mostra o erro da API e devolve a pergunta para a caixa de texto; avisa quando não está configurado e bloqueia o envio |
 | `paginas/rankings.test.ts` | 2 | Monta o ranking de clientes com cidade e UF como complemento; usa o valor bruto no ranking de produtos e flexiona o plural |
-| `componentes/CartaoRanking.test.tsx` | 3 | Mostra os 5 maiores e expande para todos; mantém a quantidade de linhas ao alternar para a tabela; não exibe o botão quando já cabem todos |
+| `componentes/CartaoRanking.test.tsx` | 4 | Mostra os 5 maiores e expande para todos; mantém a quantidade de linhas ao alternar para a tabela; não exibe o botão quando já cabem todos; mostra "Ver lista completa" só quando há para onde ir |
 | `componentes/RankingBarras.test.tsx` | 2 | Desenha barras proporcionais ao maior valor; mostra os detalhes ao focar a linha pelo teclado |
 | `componentes/ClientesInativos.test.tsx` | 4 | Mostra as quatro faixas com quantidade e percentual; lista os clientes com a última compra e os dias sem comprar; filtra pela faixa escolhida e repassa o estado do painel; avisa quando não há clientes |
 | `componentes/TextoFormatado.test.tsx` | 2 | Monta parágrafos, listas e negrito; **não interpreta HTML vindo da IA** |

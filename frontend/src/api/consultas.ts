@@ -4,7 +4,16 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { filtrosParaApi, type Filtros } from '../filtros/filtros'
 import { buscarJson } from './cliente'
-import type { ClientesInativos, Compra, FaixaInatividade, Indicadores, RespostaPaginada } from './tipos'
+import type {
+  ClientesInativos,
+  Compra,
+  FaixaInatividade,
+  Indicadores,
+  ListaTotais,
+  RespostaPaginada,
+  TotalCliente,
+  TotalProduto,
+} from './tipos'
 
 export function useIndicadores(filtros: Filtros) {
   const parametros = filtrosParaApi(filtros)
@@ -60,5 +69,31 @@ export function useClientesInativos(uf: string, busca: string, faixa: FaixaInati
     queryKey: ['clientes-inativos', parametros.toString()],
     queryFn: () => buscarJson<ClientesInativos>('/indicadores/clientes-inativos', parametros),
     placeholderData: keepPreviousData,
+  })
+}
+
+export type TipoTotais = 'clientes' | 'produtos'
+
+interface LinhasTotais {
+  clientes: TotalCliente
+  produtos: TotalProduto
+}
+
+/**
+ * Lista completa e paginada dos totais por cliente ou por produto, com os
+ * mesmos filtros do painel. Só consulta a API quando a lista está aberta.
+ */
+export function useTotais<T extends TipoTotais>(tipo: T, filtros: Filtros, pagina: number, ativo: boolean) {
+  const parametros = filtrosParaApi(filtros)
+  parametros.set('page', String(pagina))
+  parametros.set('por_pagina', '10')
+
+  return useQuery({
+    queryKey: ['totais', tipo, parametros.toString()],
+    queryFn: () => buscarJson<ListaTotais<LinhasTotais[T]>>(`/indicadores/${tipo}`, parametros),
+    enabled: ativo,
+    // Mantém a página anterior enquanto a próxima carrega, mas nunca mostra
+    // linhas de clientes na lista de produtos (ou o contrário)
+    placeholderData: (anterior, consultaAnterior) => (consultaAnterior?.queryKey[1] === tipo ? anterior : undefined),
   })
 }

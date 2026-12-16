@@ -20,6 +20,8 @@ src/
 ├── componentes/
 │   ├── CartaoGrafico.tsx     cartão com alternância Gráfico/Tabela
 │   ├── CartaoRanking.tsx     ranking com "Mostrar todos" (+ TabelaRanking)
+│   ├── ListaCompletaTotais.tsx  janela com todos os clientes ou produtos, paginada
+│   ├── Paginacao.tsx         botões Anterior/Próxima
 │   ├── RankingBarras.tsx     barras horizontais do ranking
 │   ├── CartoesIndicadores.tsx  linha de totais (+ Indicador)
 │   ├── GraficoEvolucaoMensal.tsx  barras empilhadas (+ DicaMes, TabelaEvolucaoMensal)
@@ -37,7 +39,7 @@ src/
 │   ├── useFiltros.ts         filtros na URL; useValorAtrasado (debounce)
 │   └── filtros.ts            URL ⇄ filtros ⇄ parâmetros da API
 ├── api/                      hooks do React Query e tipos
-│   ├── consultas.ts          useIndicadores, useCompras, useCompra, useClientesInativos
+│   ├── consultas.ts          useIndicadores, useCompras, useCompra, useClientesInativos, useTotais
 │   ├── assistente.ts         useSituacaoAssistente, usePerguntarAssistente
 │   └── saude.ts, cliente.ts, tipos.ts
 ├── formatacao.ts             toda formatação pt-BR (moeda, data, CPF)
@@ -56,6 +58,7 @@ App
     │   ├── CartaoGrafico ─ GraficoEvolucaoMensal / TabelaEvolucaoMensal
     │   ├── CartaoRanking ×2 ─ CartaoGrafico ─ RankingBarras / TabelaRanking
     │   ├── VendasPorEstado ─ Legenda
+    │   ├── ListaCompletaTotais ─ TabelaRanking, Paginacao
     │   └── EstadoCarregamento
     ├── Compras ─ DetalheCompra, EstadoCarregamento
     ├── Clientes ─ ClientesInativos ─ EstadoCarregamento
@@ -64,11 +67,11 @@ App
 
 ## Hooks
 
-São 9 hooks próprios: 7 em `api/` (todos sobre o React Query) e 2 em `filtros/`.
+São 10 hooks próprios: 8 em `api/` (todos sobre o React Query) e 2 em `filtros/`.
 
 | Hook | Para quê |
 |------|----------|
-| `useIndicadores`, `useCompras`, `useCompra`, `useClientesInativos` | consultas à API, com os filtros da URL |
+| `useIndicadores`, `useCompras`, `useCompra`, `useClientesInativos`, `useTotais` | consultas à API, com os filtros da URL |
 | `useSituacaoAssistente`, `usePerguntarAssistente` | estado do assistente e envio de perguntas |
 | `useSaude` | selo de conexão da API no topo |
 | `useFiltros` | lê e grava os filtros na URL |
@@ -79,7 +82,8 @@ São 9 hooks próprios: 7 em `api/` (todos sobre o React Query) e 2 em `filtros/
 Pontos que ainda estão dentro de uma página ou de um componente maior:
 
 1. **`Compras.tsx`** (157 linhas): a tabela, o cabeçalho ordenável e a paginação
-   ("Anterior/Próxima") estão inline.
+   ("Anterior/Próxima") estão inline; a paginação já existe como `Paginacao`, usada
+   na lista completa dos rankings.
 2. **`Assistente.tsx`** (183 linhas): a mensagem, a lista de sugestões, o formulário com a
    caixa de texto e o cabeçalho da conversa estão inline.
 3. **`ClientesInativos.tsx`** (168 linhas): a barra de faixas e a lista são partes do

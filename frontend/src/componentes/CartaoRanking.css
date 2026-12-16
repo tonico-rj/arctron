@@ -1,0 +1,6 @@
+.cartao-ranking__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  justify-self: start;
+}

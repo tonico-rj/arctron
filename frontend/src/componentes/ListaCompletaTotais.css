@@ -1,0 +1,39 @@
+.lista-totais {
+  width: min(860px, calc(100vw - 32px));
+  padding: 20px;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.lista-totais::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.lista-totais__cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.lista-totais__cabecalho h2 {
+  font-size: 17px;
+}
+
+.lista-totais__cabecalho p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.lista-totais__tabela {
+  margin-bottom: 16px;
+  overflow-x: auto;
+  transition: opacity 0.15s;
+}
+
+.lista-totais__tabela.atualizando {
+  opacity: 0.5;
+}

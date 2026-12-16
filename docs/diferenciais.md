@@ -15,11 +15,11 @@ caminho do código para conferir. Quando um item é atendido só em parte, isso 
 
 ## 1. Testes automatizados
 
-- **Backend:** 161 testes (PHPUnit) rodando em MySQL, o mesmo banco do projeto, em um
+- **Backend:** 171 testes (PHPUnit) rodando em MySQL, o mesmo banco do projeto, em um
   banco separado (`arctron_teste`). Cobrem validação, idempotência, filtros, indicadores
   com valores calculados à mão, regras do banco (`CHECK`, colunas geradas), webhook do
   WooCommerce e assistente de IA. Veja [backend/tests](../backend/tests).
-- **Frontend:** 49 testes (Vitest e Testing Library) para páginas, filtros, gráficos e
+- **Frontend:** 52 testes (Vitest e Testing Library) para páginas, filtros, gráficos e
   formatação. Ficam ao lado de cada arquivo, em `frontend/src/**/*.test.tsx`.
 - **Por que MySQL nos testes:** SQLite não se comporta igual nas colunas geradas e nas
   `CHECK`. Veja a [decisão 004](decisoes/004-testes-em-mysql.md).

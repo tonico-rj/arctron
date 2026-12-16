@@ -59,6 +59,9 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   -> `RegistrarCompra`. Ver `docs/decisoes/012`.
 - `App\Consultas\CalcularIndicadores`: agregações em SQL (ROUND 2 casas) com cache versionado,
   invalidado pelo listener síncrono `InvalidarCacheIndicadores`. Ver `docs/decisoes/009`.
+- `App\Consultas\TotaisAgrupados`: consultas por cliente e por produto, usadas pelo ranking de
+  `CalcularIndicadores` (com limite) e pelas listas completas paginadas
+  `GET /api/indicadores/clientes` e `/produtos` (`TotaisController`, `TotaisRequest`).
 - `App\Consultas\ConsultarClientesInativos` (`GET /api/indicadores/clientes-inativos`): faixas
   exclusivas de `App\Enums\FaixaInatividade`, sem filtro de período e sem cache. Ver `docs/decisoes/013`.
 - Assistente de IA (`POST /api/assistente/perguntas`): `App\Assistente\AssistenteVendas` ->
