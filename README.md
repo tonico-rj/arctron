@@ -125,7 +125,7 @@ Quando todos os serviços estiverem `Up` (e `api`, `mysql` e `rabbitmq` como
 
 > Portas ocupadas? Copie `.env.example` para `.env` na raiz e altere as portas.
 
-> **Quer um roteiro mais detalhado?** O guia [docs/teste-instalacao-limpa.md](docs/teste-instalacao-limpa.md)
+> **Quer um roteiro mais detalhado?** O guia [docs/instalacao-passo-a-passo.md](docs/instalacao-passo-a-passo.md)
 > acompanha cada etapa com o resultado esperado: dados de demonstração, testes
 > automáticos, compra de ponta a ponta (API, fila e e-mail), loja WooCommerce e
 > assistente de IA. Serve também para testar a instalação numa pasta nova, ao lado de
