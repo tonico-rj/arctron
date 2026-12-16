@@ -122,7 +122,10 @@ Playwright, cerca de 2,6 GB):
 docker compose --profile e2e run --rm e2e
 ```
 
-**Esperado:** `3 passed`. O teste apaga, no fim, a compra que registrou.
+**Esperado:** `3 passed`. O teste apaga, no fim, a compra que registrou. O relatório fica
+em `e2e\relatorio\index.html`: abra com `start e2e\relatorio\index.html` (a sugestão
+`npx playwright show-report` que aparece no fim vale só dentro do container; veja
+[docs/testes.md](testes.md#ponta-a-ponta-3-testes)).
 
 Opcional, as verificações que o CI faz:
 

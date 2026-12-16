@@ -243,6 +243,17 @@ O teste cria o próprio token antes de começar e, no fim, apaga a compra, o cli
 produtos, o token e o cache dos indicadores: os dados de demonstração não mudam. Veja a
 [decisão 016](decisoes/016-testes-ponta-a-ponta.md).
 
+**Relatório.** Cada execução grava um relatório em `e2e/relatorio/index.html`: abra o arquivo
+no navegador (no Windows, `start e2e\relatorio\index.html`). Para ver também o *trace* de um
+teste que falhou, sirva o relatório pelo container e abra http://localhost:9323:
+
+```sh
+docker compose --profile e2e run --rm --no-deps -p 9323:9323 e2e npx playwright show-report relatorio --host 0.0.0.0
+```
+
+O comando `npx playwright show-report relatorio` que o Playwright sugere no fim da execução
+vale só dentro do container; na máquina, use uma das duas formas acima.
+
 ## O que os testes não cobrem
 
 - **Os testes de ponta a ponta cobrem só o fluxo principal.** As demais telas são
