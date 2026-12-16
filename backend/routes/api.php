@@ -5,6 +5,7 @@ use App\Http\Controllers\ClientesInativosController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\IndicadorController;
 use App\Http\Controllers\SaudeController;
+use App\Http\Controllers\TotaisController;
 use App\Http\Controllers\WebhookWooCommerceController;
 use App\Http\Middleware\ValidarAssinaturaWooCommerce;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,8 @@ Route::get('/compras', [CompraController::class, 'index'])->name('compras.index'
 Route::get('/compras/{compra}', [CompraController::class, 'show'])->whereNumber('compra')->name('compras.show');
 Route::get('/indicadores', IndicadorController::class)->name('indicadores');
 Route::get('/indicadores/clientes-inativos', ClientesInativosController::class)->name('indicadores.clientes-inativos');
+Route::get('/indicadores/clientes', [TotaisController::class, 'clientes'])->name('indicadores.clientes');
+Route::get('/indicadores/produtos', [TotaisController::class, 'produtos'])->name('indicadores.produtos');
 
 // Assistente de IA (perguntas sobre as vendas): cada pergunta chama um provedor
 // externo, então o limite por IP protege a cota/custo (ver docs/decisoes/014)

@@ -22,7 +22,10 @@ class CalcularIndicadores
 
     private const MINUTOS_CACHE = 10;
 
-    public function __construct(private FiltrarCompras $filtrarCompras) {}
+    public function __construct(
+        private FiltrarCompras $filtrarCompras,
+        private TotaisAgrupados $totaisAgrupados,
+    ) {}
 
     /**
      * @return array<string, mixed>
@@ -121,77 +124,30 @@ class CalcularIndicadores
     }
 
     /**
-     * Clientes que mais compraram (pelo valor pago).
+     * Clientes que mais compraram (pelo valor pago). A lista completa está em
+     * GET /api/indicadores/clientes.
      *
      * @param  Builder<Compra>  $compras
      * @return list<array<string, mixed>>
      */
     private function porCliente(Builder $compras, int $limite): array
     {
-        return (clone $compras)->toBase()
-            ->join('clientes', 'clientes.id', '=', 'compras.cliente_id')
-            ->groupBy('clientes.id', 'clientes.nome', 'clientes.cidade', 'clientes.uf')
-            ->selectRaw('
-                clientes.id, clientes.nome, clientes.cidade, clientes.uf,
-                COUNT(*) AS quantidade_compras,
-                SUM(compras.valor_total) AS soma_valor_total,
-                SUM(compras.valor_desconto) AS soma_valor_desconto,
-                SUM(compras.valor_final) AS soma_valor_final,
-                ROUND(AVG(compras.valor_final), 2) AS media_valor_final
-            ')
-            ->orderByDesc('soma_valor_final')
-            ->orderBy('clientes.id')
-            ->limit($limite)
-            ->get()
-            ->map(fn (object $linha) => [
-                'cliente' => [
-                    'id' => (int) $linha->id,
-                    'nome' => $linha->nome,
-                    'cidade' => $linha->cidade,
-                    'uf' => $linha->uf,
-                ],
-                'quantidade_compras' => (int) $linha->quantidade_compras,
-                'soma_valor_total' => $this->dinheiro($linha->soma_valor_total),
-                'soma_valor_desconto' => $this->dinheiro($linha->soma_valor_desconto),
-                'soma_valor_final' => $this->dinheiro($linha->soma_valor_final),
-                'media_valor_final' => $this->dinheiro($linha->media_valor_final),
-            ])
+        return $this->totaisAgrupados->porCliente($compras)->limit($limite)->get()
+            ->map(fn (object $linha) => TotaisAgrupados::linhaCliente($linha))
             ->all();
     }
 
     /**
-     * Produtos mais vendidos (pelo valor).
+     * Produtos mais vendidos (pelo valor). A lista completa está em
+     * GET /api/indicadores/produtos.
      *
      * @param  Builder<Compra>  $compras
      * @return list<array<string, mixed>>
      */
     private function porProduto(Builder $compras, int $limite): array
     {
-        return $this->itensDasCompras($compras)
-            ->join('produtos', 'produtos.id', '=', 'itens_compra.produto_id')
-            ->groupBy('produtos.id', 'produtos.nome')
-            ->selectRaw('
-                produtos.id, produtos.nome,
-                COUNT(*) AS quantidade_compras,
-                SUM(itens_compra.quantidade) AS quantidade_vendida,
-                SUM(itens_compra.valor_total) AS soma_valor_total,
-                ROUND(AVG(itens_compra.valor_total), 2) AS media_valor_por_compra,
-                ROUND(SUM(itens_compra.valor_total) / SUM(itens_compra.quantidade), 2) AS valor_medio_unitario
-            ')
-            ->orderByDesc('soma_valor_total')
-            ->orderBy('produtos.id')
-            ->limit($limite)
-            ->get()
-            ->map(fn (object $linha) => [
-                'produto' => ['id' => (int) $linha->id, 'nome' => $linha->nome],
-                // Um produto aparece uma vez por compra (índice único), então
-                // o número de linhas é o número de compras que o incluíram
-                'quantidade_compras' => (int) $linha->quantidade_compras,
-                'quantidade_vendida' => (int) $linha->quantidade_vendida,
-                'soma_valor_total' => $this->dinheiro($linha->soma_valor_total),
-                'media_valor_por_compra' => $this->dinheiro($linha->media_valor_por_compra),
-                'valor_medio_unitario' => $this->dinheiro($linha->valor_medio_unitario),
-            ])
+        return $this->totaisAgrupados->porProduto($compras)->limit($limite)->get()
+            ->map(fn (object $linha) => TotaisAgrupados::linhaProduto($linha))
             ->all();
     }
 

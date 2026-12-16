@@ -33,7 +33,7 @@ Para demonstrar o projeto, veja o [roteiro de apresentação](docs/apresentacao.
 | Processar compras (código, desconto, valor, data, produtos, cliente, observações) | [`POST /api/compras`](#registrar-uma-compra--post-apicompras): validação em português, CPF válido, soma dos produtos conferida |
 | Segundo envio com o mesmo código é ignorado | Registro idempotente: `200` com `"duplicada": true` ([decisão 005](docs/decisoes/005-registro-idempotente.md)) |
 | Consultar compras filtrando por código, cliente, data e valor | [`GET /api/compras`](#consultar-compras--get-apicompras), com busca, ordenação e paginação |
-| Dados agregados (quantidades, totais e médias; por cliente e por produto) | [`GET /api/indicadores`](#indicadores--get-apiindicadores) |
+| Dados agregados (quantidades, totais e médias; por cliente e por produto) | [`GET /api/indicadores`](#indicadores--get-apiindicadores), com as listas completas em [`/indicadores/clientes` e `/indicadores/produtos`](#totais-por-cliente-e-por-produto--get-apiindicadoresclientes-e-produtos) |
 | Frontend com dashboard e listagem com os mesmos filtros | Abas **Painel** e **Compras** ([Painel (frontend)](#painel-frontend)) |
 | Integração com um e-commerce | [WooCommerce](#integração-com-o-woocommerce): o pedido pago vira compra por webhook |
 | Laravel ou Symfony, banco à escolha, React | Laravel 13, MySQL 8.4 e React 19 |
@@ -147,7 +147,7 @@ Em http://localhost:5173:
 
 - **Painel:** totais em destaque (valor pago, compras, descontos, clientes e
   produtos vendidos), evolução mensal do valor pago, rankings de clientes e
-  produtos (cada um com o botão **Tabela**) e um mapa do Brasil com o valor pago
+  produtos (cada um com o botão **Tabela** e a **lista completa** paginada) e um mapa do Brasil com o valor pago
   por estado, ao lado da tabela de totais por UF.
 - **Compras:** listagem com ordenação por coluna, paginação e detalhe da compra
   (clique no código).
@@ -172,6 +172,7 @@ cada página compõe componentes menores:
 ```
 App ─ StatusApi · BarraFiltros · rotas
       ├── Painel     ─ CartoesIndicadores · CartaoGrafico · CartaoRanking ×2 · VendasPorEstado
+      │                · ListaCompletaTotais
       ├── Compras    ─ DetalheCompra
       ├── Clientes   ─ ClientesInativos
       └── Assistente ─ TextoFormatado
@@ -364,6 +365,19 @@ http://localhost:8000/api/indicadores?data_inicio=2026-12-01&data_fim=2026-12-31
 Resultados ficam em cache por até 10 minutos e são atualizados a cada compra
 registrada pela API. Fórmulas em [docs/decisoes/009](docs/decisoes/009-indicadores.md).
 
+### Totais por cliente e por produto — `GET /api/indicadores/clientes` e `/produtos`
+
+A lista **completa** e paginada dos rankings de `por_cliente` e `por_produto` (que trazem só
+os maiores): todos os clientes ou produtos das compras filtradas, com os mesmos números.
+Aceita **todos os filtros** da listagem, mais `por_pagina` (1 a 100, padrão 15) e `page`.
+
+```
+http://localhost:8000/api/indicadores/clientes
+http://localhost:8000/api/indicadores/produtos?uf=RJ&por_pagina=50
+```
+
+No painel, o botão **Ver lista completa** de cada ranking abre essa lista numa janela.
+
 ### Clientes sem comprar — `GET /api/indicadores/clientes-inativos`
 
 Quantos clientes estão em cada faixa de dias desde a última compra (até 30,
@@ -440,8 +454,8 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 
 O backend tem testes de feature (API, regras do banco, integração, assistente com o
 Gemini simulado) e unitários, que rodam num MySQL separado (`arctron_teste`); o
-frontend usa Vitest com Testing Library. Na revisão final são 161 testes no
-backend e 49 no frontend. O que cada um verifica está em [docs/testes.md](docs/testes.md).
+frontend usa Vitest com Testing Library. Na revisão final são 171 testes no
+backend e 52 no frontend. O que cada um verifica está em [docs/testes.md](docs/testes.md).
 
 A cada push (o resultado aparece no pull request), o GitHub Actions roda
 ([workflow](.github/workflows/integracao-continua.yml)):

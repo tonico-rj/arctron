@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CartaoRanking } from './CartaoRanking'
 import type { ItemRanking } from './RankingBarras'
 
@@ -39,5 +39,26 @@ describe('CartaoRanking', () => {
   it('não exibe o botão quando já cabem todos', () => {
     renderizar(itens.slice(0, 5))
     expect(screen.queryByRole('button', { name: /Mostrar todos/ })).not.toBeInTheDocument()
+  })
+
+  it('mostra "Ver lista completa" só quando há para onde ir', async () => {
+    const aoVerListaCompleta = vi.fn()
+    const { rerender } = render(
+      <CartaoRanking titulo="Clientes" subtitulo="Pelo valor pago" itens={itens} cabecalho="Cliente" medida="Valor pago" />,
+    )
+    expect(screen.queryByRole('button', { name: 'Ver lista completa' })).not.toBeInTheDocument()
+
+    rerender(
+      <CartaoRanking
+        titulo="Clientes"
+        subtitulo="Pelo valor pago"
+        itens={itens}
+        cabecalho="Cliente"
+        medida="Valor pago"
+        aoVerListaCompleta={aoVerListaCompleta}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Ver lista completa' }))
+    expect(aoVerListaCompleta).toHaveBeenCalledOnce()
   })
 })

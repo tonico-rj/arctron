@@ -28,6 +28,8 @@ class DocumentacaoApiTest extends TestCase
                 '/compras/{compra}',
                 '/indicadores',
                 '/indicadores/clientes-inativos',
+                '/indicadores/clientes',
+                '/indicadores/produtos',
                 '/saude',
                 '/integracoes/woocommerce/pedidos',
                 '/assistente',
@@ -46,6 +48,8 @@ class DocumentacaoApiTest extends TestCase
         $this->assertSame([], $caminhos['/compras']['get']['security']);
         $this->assertSame([], $caminhos['/indicadores']['get']['security']);
         $this->assertSame([], $caminhos['/indicadores/clientes-inativos']['get']['security']);
+        $this->assertSame([], $caminhos['/indicadores/clientes']['get']['security']);
+        $this->assertSame([], $caminhos['/indicadores/produtos']['get']['security']);
         // O webhook é autenticado pela assinatura HMAC, não pelo token
         $this->assertSame([], $caminhos['/integracoes/woocommerce/pedidos']['post']['security']);
         $this->assertSame([], $caminhos['/assistente/perguntas']['post']['security']);

@@ -1,4 +1,4 @@
-import type { ClientesInativos, Indicadores } from '../api/tipos'
+import type { ClientesInativos, Indicadores, ListaTotais, TotalCliente } from '../api/tipos'
 
 /** Resposta de /api/indicadores usada nos testes de tela */
 export const indicadoresExemplo: Indicadores = {
@@ -72,8 +72,28 @@ export const clientesInativosExemplo: ClientesInativos = {
 }
 
 /** Responde cada rota do painel com os dados de exemplo */
+/** Resposta de /api/indicadores/clientes: 2 páginas de 10 */
+export function totaisClientesExemplo(pagina: number): ListaTotais<TotalCliente> {
+  const linhas = Array.from({ length: pagina === 1 ? 10 : 2 }, (_, indice) => {
+    const posicao = (pagina - 1) * 10 + indice + 1
+    return {
+      ...indicadoresExemplo.por_cliente[0],
+      cliente: { id: posicao, nome: `Cliente ${posicao}`, cidade: null, uf: null },
+    }
+  })
+  return { data: linhas, meta: { current_page: pagina, per_page: 10, total: 12, last_page: 2 } }
+}
+
 export function respostaDoPainel(url: URL): Response {
-  return url.pathname.endsWith('/clientes-inativos')
-    ? Response.json(clientesInativosExemplo)
-    : Response.json({ data: indicadoresExemplo })
+  if (url.pathname.endsWith('/clientes-inativos')) return Response.json(clientesInativosExemplo)
+  if (url.pathname.endsWith('/indicadores/clientes')) {
+    return Response.json(totaisClientesExemplo(Number(url.searchParams.get('page') ?? 1)))
+  }
+  if (url.pathname.endsWith('/indicadores/produtos')) {
+    return Response.json({
+      data: indicadoresExemplo.por_produto,
+      meta: { current_page: 1, per_page: 10, total: 2, last_page: 1 },
+    })
+  }
+  return Response.json({ data: indicadoresExemplo })
 }
