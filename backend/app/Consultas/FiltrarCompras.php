@@ -29,7 +29,7 @@ class FiltrarCompras
                         ->whereLike('nome', self::contendo($texto))
                         ->orWhereLike('email', self::contendo($texto))
                         ->when(
-                            preg_replace('/\D/', '', $texto),
+                            self::digitosDeCpf($texto),
                             fn (Builder $c, string $digitos) => $c->orWhereLike('cpf', self::contendo($digitos)),
                         )
                     )
@@ -47,6 +47,23 @@ class FiltrarCompras
             ))
             ->when($filtros->valorMinimo !== null, fn (Builder $q) => $q->where('compras.valor_total', '>=', $filtros->valorMinimo))
             ->when($filtros->valorMaximo !== null, fn (Builder $q) => $q->where('compras.valor_total', '<=', $filtros->valorMaximo));
+    }
+
+    /**
+     * Dígitos do termo de busca, se ele parecer um CPF (só números, pontos,
+     * traço e espaços): "529.982" vira "529982". Para qualquer outro termo,
+     * como "WC-1", devolve null e o CPF não entra na busca; sem isso o "1"
+     * de "WC-1" encontraria quase todos os clientes.
+     */
+    public static function digitosDeCpf(string $texto): ?string
+    {
+        if (! preg_match('/^[\d.\-\s]+$/', $texto)) {
+            return null;
+        }
+
+        $digitos = preg_replace('/\D/', '', $texto);
+
+        return $digitos === '' ? null : $digitos;
     }
 
     /**

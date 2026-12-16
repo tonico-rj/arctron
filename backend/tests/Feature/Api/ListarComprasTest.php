@@ -102,6 +102,18 @@ class ListarComprasTest extends TestCase
         $this->assertSame($esperados, $this->codigos($filtros));
     }
 
+    public function test_busca_com_letras_nao_procura_os_digitos_no_cpf(): void
+    {
+        // "WOO-2" tem o dígito 2, que aparece no CPF da Maria (529.982.247-25).
+        // Antes da correção, os dígitos do termo eram buscados no CPF e a
+        // compra PED-100 da Maria também aparecia.
+        $this->assertSame(['WOO-200'], $this->codigos(['busca' => 'WOO-2']));
+        $this->assertSame([], $this->codigos(['busca' => 'PED-5']));
+
+        // Termo só com números e pontuação continua buscando no CPF
+        $this->assertSame(['WOO-200', 'PED-100'], $this->codigos(['busca' => '529.98']));
+    }
+
     public function test_busca_nao_ignora_os_demais_filtros(): void
     {
         // busca é agrupada entre parênteses: (código OR cliente) AND uf

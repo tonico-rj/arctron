@@ -509,7 +509,7 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 
 O backend tem testes de feature (API, regras do banco, integração, assistente com o
 Gemini simulado) e unitários, que rodam num MySQL separado (`arctron_teste`); o
-frontend usa Vitest com Testing Library. Na revisão final são 171 testes no
+frontend usa Vitest com Testing Library. Na revisão final são 186 testes no
 backend e 62 no frontend, mais 3 de ponta a ponta com o Playwright, que registram
 uma compra pela API e a conferem no painel, no navegador. O que cada um verifica
 está em [docs/testes.md](docs/testes.md).
