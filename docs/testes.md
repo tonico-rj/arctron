@@ -1,7 +1,7 @@
 # Testes automatizados
 
 O que cada teste do projeto verifica. São **186 testes no backend** (PHPUnit), **62 no
-frontend** (Vitest e Testing Library) e **3 de ponta a ponta** (Playwright, no navegador). Os nomes abaixo vêm das próprias suítes, e os
+frontend** (Vitest e Testing Library) e **4 de ponta a ponta** (Playwright, no navegador). Os nomes abaixo vêm das próprias suítes, e os
 números batem com a saída de `php artisan test` e `npm test`.
 
 ## Como rodar
@@ -233,7 +233,9 @@ Ficam ao lado de cada arquivo, em `frontend/src/**/*.test.ts(x)`.
 | `filtros/filtros.test.ts` | 9 | Lê os filtros da URL e ignora período desconhecido; grava na URL somente o que difere do padrão; converte os períodos 30d, 90d, mês e ano em datas para a API (4 casos); usa as datas digitadas no período personalizado; descarta campos vazios e remove espaços; conta só os filtros avançados preenchidos |
 | `formatacao.test.ts` | 6 | Formata moeda em reais; exibe o desconto como negativo, embora chegue positivo; não coloca sinal em desconto zero; formata CPF somente com dígitos; mantém o horário informado pela API, sem converter fuso; formata meses |
 
-## Ponta a ponta: 3 testes
+## Ponta a ponta: 4 testes
+
+### Fluxo principal (3 testes)
 
 Em [e2e/testes/compra.spec.ts](../e2e/testes/compra.spec.ts), com o Playwright no
 Chromium, contra o ambiente de verdade (API, nginx, Vite, MySQL e fila). Seguem o fluxo
@@ -248,6 +250,27 @@ principal do desafio, em sequência:
 O teste cria o próprio token antes de começar e, no fim, apaga a compra, o cliente, os
 produtos, o token e o cache dos indicadores: os dados de demonstração não mudam. Veja a
 [decisão 016](decisoes/016-testes-ponta-a-ponta.md).
+
+### Jornada completa (1 teste, só com a loja no ar)
+
+Em [e2e/testes/jornada.spec.ts](../e2e/testes/jornada.spec.ts). Faz o caminho da
+apresentação e salva uma captura de tela por passo, em `e2e/capturas/` e no relatório:
+
+| Passo | O que verifica | Captura |
+|-------|----------------|---------|
+| Loja | Entra como `ana.ribeiro@exemplo.com`, põe a Camiseta no carrinho, aplica o cupom `ARCTRON10` e finaliza | `01-loja-checkout`, `02-loja-pedido-recebido` |
+| Webhook e fila | A compra `WC-<número do pedido>` aparece em `GET /api/compras` (até 90 s) | — |
+| Clientes | A busca por "Ana Ribeiro" mostra a última compra com a data de hoje | `03-painel-clientes` |
+| Compras | A busca pelo código mostra a compra, com o desconto negativo, e abre o detalhe | `04-painel-compras` |
+| Assistente | "Qual foi a última venda?" é respondida com o código da compra | `05-assistente` |
+
+- **Sem a loja** (perfil `woocommerce` desligado, como no CI), o teste é pulado: a saída
+  mostra `3 passed, 1 skipped`.
+- **Sem a chave do Gemini**, só o passo do assistente fica de fora, com uma anotação no
+  relatório; o resto da jornada continua sendo verificado.
+- A resposta da IA muda a cada vez: o teste confere apenas que ela cita o código da compra.
+- No fim, a compra é apagada do painel; o pedido continua no histórico da loja.
+- Serve de ensaio da apresentação: rode na véspera e confira as capturas.
 
 **Relatório.** Cada execução grava um relatório em `e2e/relatorio/index.html`: abra o arquivo
 no navegador (no Windows, `start e2e\relatorio\index.html`). Para ver também o *trace* de um

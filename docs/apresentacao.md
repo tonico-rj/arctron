@@ -17,7 +17,11 @@ por fim, as decisões. Todos os comandos rodam na pasta do projeto.
       ```
 - [ ] Chave `GEMINI_API_KEY` no `backend/.env` e uma pergunta de teste na aba Assistente
       (confirma que o plano gratuito está respondendo).
-- [ ] Uma compra de teste na loja, para confirmar que o webhook chega ao painel.
+- [ ] Ensaio automático da jornada (loja, Clientes, Compras e assistente), com as telas
+      salvas em `e2e/capturas`:
+      ```sh
+      docker compose --profile e2e run --rm e2e     # esperado: 4 passed
+      ```
 
 **Uns 15 minutos antes**
 
