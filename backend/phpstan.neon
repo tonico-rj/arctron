@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    level: 6
+    ignoreErrors:
+        # Métodos do provider pt_BR do Faker (cpf, stateAbbr) não estão declarados no Generator
+        -
+            message: '#^Call to an undefined method Faker\\Generator::(cpf|stateAbbr)\(\)\.$#'
+            path: database/factories/ClienteFactory.php

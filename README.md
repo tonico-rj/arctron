@@ -1,5 +1,7 @@
 # Arctron — Dashboard de Compras
 
+[![Integração contínua](https://github.com/tonico-rj/arctron/actions/workflows/integracao-continua.yml/badge.svg)](https://github.com/tonico-rj/arctron/actions/workflows/integracao-continua.yml)
+
 Solução para o [Desafio Fullstack Arctron](docs/desafio.md): API em Laravel para
 registrar e consultar compras, métricas agregadas, dashboard em React, fila de
 mensagens com RabbitMQ e integração com e-commerce.
@@ -338,6 +340,26 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 
 > **Linux:** para criar arquivos com `artisan make:*` sem ficarem com dono root,
 > use `docker compose exec -u www-data api php artisan ...`.
+
+## Integração contínua
+
+A cada push (o resultado aparece no pull request), o GitHub Actions roda
+([workflow](.github/workflows/integracao-continua.yml)):
+
+| Backend | Frontend |
+|---|---|
+| Pint (estilo) | build com TypeScript |
+| Larastan (análise estática, nível 6) | oxlint |
+| testes no MySQL 8.4 | testes com Vitest |
+
+Para rodar o mesmo localmente:
+
+```sh
+docker compose exec api vendor/bin/pint --test
+docker compose exec api vendor/bin/phpstan analyse --memory-limit=1G
+docker compose exec api php artisan test
+docker compose exec frontend sh -c "npm run build && npm run lint && npm test"
+```
 
 ## Problemas comuns
 
