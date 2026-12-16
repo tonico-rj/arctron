@@ -4,16 +4,36 @@ Passo a passo para demonstrar o projeto à equipe, na ordem em que a conversa
 costuma fluir: primeiro o que o usuário vê, depois o que acontece por baixo e,
 por fim, as decisões. Todos os comandos rodam na pasta do projeto.
 
-## Antes de começar (faça com antecedência)
+## Checklist antes de apresentar
 
-```sh
-docker compose --profile woocommerce up -d     # ambiente completo, com a loja
-docker compose ps                              # tudo "Up"; api, mysql e rabbitmq "healthy"
-docker compose exec api php artisan migrate:fresh --seed   # dados de demonstração limpos
-docker compose exec api php artisan api:gerar-token apresentacao   # copie o token exibido
-```
+**Na véspera** (a primeira subida baixa imagens e leva alguns minutos)
 
-Deixe abertas, em abas do navegador:
+- [ ] Docker Desktop aberto e rodando; Git instalado; portas 5173, 8000, 3307, 8025, 15672 e 8081 livres.
+- [ ] Ambiente completo **com a loja**. O `docker compose up` comum **não** sobe a loja:
+      ```sh
+      docker compose up -d --build
+      docker compose --profile woocommerce up -d
+      docker compose logs -f woocommerce-cli      # espere "Loja pronta" e saia com Ctrl+C
+      ```
+- [ ] Chave `GEMINI_API_KEY` no `backend/.env` e uma pergunta de teste na aba Assistente
+      (confirma que o plano gratuito está respondendo).
+- [ ] Uma compra de teste na loja, para confirmar que o webhook chega ao painel.
+
+**Uns 15 minutos antes**
+
+- [ ] Tudo no ar:
+      ```sh
+      docker compose --profile woocommerce ps    # tudo "Up"; api, mysql e rabbitmq "healthy"
+      ```
+- [ ] Dados de demonstração limpos (apaga também as compras de teste):
+      ```sh
+      docker compose exec api php artisan migrate:fresh --seed
+      ```
+- [ ] Token para o Swagger (copie o valor exibido):
+      ```sh
+      docker compose exec api php artisan api:gerar-token apresentacao
+      ```
+- [ ] Abas abertas no navegador:
 
 | Aba | Endereço |
 |-----|----------|
@@ -23,9 +43,8 @@ Deixe abertas, em abas do navegador:
 | E-mails | http://localhost:8025 |
 | RabbitMQ | http://localhost:15672 (`arctron` / `secret`) |
 
-Para a aba **Assistente** funcionar, a chave `GEMINI_API_KEY` precisa estar no
-`backend/.env` (veja o [README](../README.md#assistente-de-ia)). Faça uma pergunta
-antes, para confirmar que o plano gratuito está respondendo.
+Como obter a chave do Gemini: [README](../README.md#assistente-de-ia). Detalhes de cada
+passo da instalação: [instalação passo a passo](instalacao-passo-a-passo.md).
 
 ## 1. O que o usuário vê (4 min)
 

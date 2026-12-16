@@ -9,11 +9,43 @@ que responde perguntas sobre as vendas.
 
 ![Painel de compras](docs/imagens/painel.png)
 
+## Antes de rodar: checklist
+
+**Instalar (uma vez)**
+
+- [ ] **Docker Desktop** (Windows ou Mac) ou Docker Engine com Compose v2 (Linux), **aberto e rodando**.
+- [ ] **Git**, para clonar o repositório.
+- [ ] Cerca de **4 GB livres** para as imagens (mais 2,6 GB se for rodar os testes de ponta a ponta).
+- [ ] Portas livres: **5173, 8000, 3307, 8025, 15672** e, para a loja, **8081**.
+
+Não é preciso instalar PHP, Composer, Node nem MySQL: tudo roda nos containers.
+
+**Subir (na pasta do projeto)**
+
+- [ ] `docker compose up -d --build`: API, painel, banco, fila e caixa de e-mails.
+- [ ] `docker compose --profile woocommerce up -d`: **a loja WooCommerce é um passo à parte.**
+      Sem ele, http://localhost:8081 não abre e não há como mostrar pedidos da loja virando
+      compras. Na primeira vez leva 1 a 2 minutos; espere aparecer "Loja pronta" em
+      `docker compose logs -f woocommerce-cli`.
+- [ ] `docker compose exec api php artisan migrate:fresh --seed`: 50 compras de exemplo.
+- [ ] *(opcional)* `GEMINI_API_KEY` no `backend/.env`, para a aba Assistente
+      ([como obter](#assistente-de-ia)). Sem a chave, o resto funciona normalmente.
+
+**Conferir**
+
+- [ ] `docker compose --profile woocommerce ps`: tudo `Up`; `api`, `mysql` e `rabbitmq` como `healthy`.
+- [ ] http://localhost:5173 (painel), http://localhost:8081 (loja) e http://localhost:8025 (e-mails) abrem.
+
+Passo a passo detalhado, com o resultado esperado de cada etapa:
+[docs/instalacao-passo-a-passo.md](docs/instalacao-passo-a-passo.md).
+
 ## Para o avaliador: 5 minutos
 
-1. **Subir o ambiente** (só precisa de Docker; a primeira vez leva alguns minutos):
+1. **Subir o ambiente** seguindo o [checklist acima](#antes-de-rodar-checklist)
+   (só precisa de Docker; a primeira vez leva alguns minutos):
    ```sh
    docker compose up -d --build
+   docker compose --profile woocommerce up -d                 # loja: passo à parte
    docker compose exec api php artisan migrate:fresh --seed   # 50 compras de exemplo
    ```
 2. **Abrir o painel** em http://localhost:5173: indicadores, mapa por estado, rankings com
@@ -229,7 +261,9 @@ Detalhes em [docs/decisoes/014](docs/decisoes/014-assistente-ia.md).
 ## Integração com o WooCommerce
 
 Os pedidos pagos de uma loja WooCommerce viram compras automaticamente, por
-webhook. O projeto inclui uma loja de demonstração já configurada (opcional):
+webhook. O projeto inclui uma loja de demonstração já configurada. Ela **não sobe com o
+`docker compose up` comum**: é preciso ligá-la com o perfil `woocommerce`, e ela é
+necessária para demonstrar a integração (veja o [checklist](#antes-de-rodar-checklist)):
 
 ```sh
 docker compose --profile woocommerce up -d
