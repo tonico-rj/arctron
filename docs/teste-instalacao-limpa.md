@@ -1,22 +1,30 @@
-# Teste de instalação limpa
+# Instalação passo a passo e teste do zero
 
-Passo a passo para baixar o projeto do GitHub numa pasta nova e subir tudo do zero.
-Leva de 15 a 30 minutos, contando a loja WooCommerce e o assistente de IA.
-Os comandos são para o **PowerShell** (o terminal do VS Code).
+Roteiro detalhado para baixar o projeto do GitHub e subir tudo do zero, conferindo cada
+parte: ambiente, dados de demonstração, testes, compra de ponta a ponta com fila e
+e-mail, loja WooCommerce e assistente de IA. Leva de 15 a 30 minutos, contando a loja e
+o assistente (ambos opcionais).
 
-## Antes de começar: dois cuidados
+Os comandos `docker compose` e `git` são iguais em Windows, macOS e Linux. Os blocos
+mostram **PowerShell** (Windows); onde o comando muda, há a versão para **Linux/macOS**.
+Em todos os passos, `<pasta>` é um espaço reservado: troque pelo caminho da sua máquina.
+
+**É a primeira vez que baixa o projeto?** Pule os passos **1** e **3**: eles só servem
+a quem já tem outra cópia do projeto rodando.
+
+## Antes de começar: dois cuidados (só se já existe outra cópia rodando)
 
 1. **O nome do projeto Docker é fixo.** O `docker-compose.yml` declara `name: arctron`,
-   então qualquer pasta nova usaria os **mesmos volumes** do ambiente atual (banco,
-   dependências, loja) e o teste não seria do zero.
-   Por isso o passo 3 cria um `.env` com outro nome de projeto. **Não pule esse passo.**
-2. **As portas são as mesmas.** Com o ambiente atual ligado, a pasta nova não sobe
-   (8000, 5173, 3307, 15672, 8025 e 8081 ficam ocupadas). Por isso o passo 1 o desliga.
+   então uma segunda pasta usaria os **mesmos volumes** da primeira (banco, dependências,
+   loja) e o teste não seria do zero. Por isso o passo 3 cria um `.env` com outro nome de
+   projeto. **Não pule esse passo se houver outra cópia.**
+2. **As portas são as mesmas.** Com a outra cópia ligada, a nova não sobe (8000, 5173,
+   3307, 15672, 8025 e 8081 ficam ocupadas). Por isso o passo 1 a desliga.
 
-## 1. Desligar o ambiente atual (sem apagar nada)
+## 1. Desligar a cópia que já está rodando (opcional, sem apagar nada)
 
 ```powershell
-cd D:\sites\arctron
+cd <pasta-da-copia-atual>
 docker compose --profile woocommerce down
 docker compose ps
 ```
@@ -25,25 +33,34 @@ O `docker compose ps` deve ficar vazio. O `down` **sem `-v`** remove só os cont
 o banco, a fila e a loja continuam guardados nos volumes. Não precisa fechar o
 Docker Desktop.
 
-## 2. Clonar em outra pasta
+## 2. Clonar o projeto
 
 ```powershell
-cd D:\sites
+cd <pasta-onde-quer-clonar>
 git clone https://github.com/tonico-rj/arctron.git arctron-teste
 cd arctron-teste
 ```
 
 Anote a hora de início para medir a primeira subida.
 
-## 3. Isolar o projeto (obrigatório antes de subir)
+## 3. Isolar o projeto (opcional; obrigatório se existe outra cópia)
+
+PowerShell:
 
 ```powershell
 Set-Content -Path .env -Value 'COMPOSE_PROJECT_NAME=arctron-teste' -Encoding ascii
 docker compose config | Select-String '^name:'
 ```
 
+Linux/macOS:
+
+```sh
+echo 'COMPOSE_PROJECT_NAME=arctron-teste' > .env
+docker compose config | grep '^name:'
+```
+
 **Deve aparecer `name: arctron-teste`.** Se aparecer `name: arctron`, **pare**: o
-`.env` não foi lido (confira se está na raiz da pasta nova, ao lado do
+`.env` não foi lido (confira se está na raiz da pasta clonada, ao lado do
 `docker-compose.yml`).
 
 ## 4. Subir o ambiente
@@ -129,8 +146,8 @@ docker compose logs -f woocommerce-cli
 
 Quando aparecer **"Loja pronta"**, aperte `Ctrl+C` e:
 
-> Se a loja do ambiente original já esteve aberta neste navegador, use uma **janela
-> anônima**: o cookie de sessão é o mesmo para qualquer loja em `localhost:8081` e pode
+> Se outra loja já esteve aberta neste navegador em `localhost:8081`, use uma **janela
+> anônima**: o cookie de sessão é o mesmo para qualquer loja nesse endereço e pode
 > atrapalhar o cadastro e o login na loja nova.
 
 1. Abra http://localhost:8081/minha-conta e entre com `ana.ribeiro@exemplo.com` /
@@ -143,11 +160,11 @@ Quando aparecer **"Loja pronta"**, aperte `Ctrl+C` e:
 
 1. Abra http://localhost:5173/assistente: deve avisar que **não está configurado**
    (a pasta nova ainda não tem a chave).
-2. Abra `D:\sites\arctron-teste\backend\.env` no editor, procure a linha
+2. Abra o arquivo `backend/.env` da pasta clonada no editor, procure a linha
    `GEMINI_API_KEY=` que **já existe** (perto do fim do arquivo), preencha-a com a sua
-   chave e salve. Não crie uma segunda linha com o mesmo nome: se a variável se repetir,
-   o Laravel usa a última, e uma linha vazia no fim anularia a sua. Não precisa
-   reiniciar nada.
+   chave (gratuita, em https://aistudio.google.com) e salve. Não crie uma segunda linha
+   com o mesmo nome: se a variável se repetir, o Laravel usa a última, e uma linha
+   vazia no fim anularia a sua. Não precisa reiniciar nada.
 3. Atualize a página e clique numa pergunta pronta. **Esperado:** resposta em português
    e a linha "Consultou: ...". Não cole a chave em chats, prints ou no Git.
 
@@ -155,16 +172,16 @@ Quando aparecer **"Loja pronta"**, aperte `Ctrl+C` e:
 
 Marque cada item e anote o que falhar:
 
-| #   | Item                                                   | OK? |
-| --- | ------------------------------------------------------ | --- |
-| 3   | Nome do projeto isolado (`arctron-teste`)              |     |
-| 4   | Ambiente sobe sem passos manuais (tempo: \_\_\_\_ min) |     |
-| 5   | Painel, API, Swagger, Mailpit e RabbitMQ abrem         |     |
-| 6   | `migrate:fresh --seed` e painel com 50 compras         |     |
-| 7   | 163 testes no backend e 49 no frontend                 |     |
-| 8   | Compra: 201, depois 200 e e-mail no Mailpit            |     |
-| 9   | Loja: pedido vira compra no painel                     |     |
-| 10  | Assistente responde com a chave                        |     |
+| #   | Item                                                         | OK? |
+| --- | ------------------------------------------------------------ | --- |
+| 3   | Nome do projeto isolado (`arctron-teste`), se havia outra cópia |     |
+| 4   | Ambiente sobe sem passos manuais (tempo: \_\_\_\_ min)       |     |
+| 5   | Painel, API, Swagger, Mailpit e RabbitMQ abrem               |     |
+| 6   | `migrate:fresh --seed` e painel com 50 compras               |     |
+| 7   | 163 testes no backend e 49 no frontend                       |     |
+| 8   | Compra: 201, depois 200 e e-mail no Mailpit                  |     |
+| 9   | Loja: pedido vira compra no painel                           |     |
+| 10  | Assistente responde com a chave                              |     |
 
 Se algo falhar, guarde a saída destes comandos (sem senhas ou chaves) para
 diagnosticar:
@@ -174,20 +191,31 @@ docker compose ps
 docker compose logs --tail 60 api fila nginx frontend mysql
 ```
 
-## Limpeza e volta ao ambiente de sempre
+## Limpeza
 
 **Atenção:** o `down -v` apaga os volumes do projeto da pasta em que for executado.
-Confirme antes que o nome é o do teste, ou você apagaria o banco do ambiente original.
+Confirme o nome antes: se havia outra cópia rodando e o nome mostrado for `arctron`,
+**não use `-v`**, ou você apagaria o banco dela.
+
+PowerShell:
 
 ```powershell
-cd D:\sites\arctron-teste
-docker compose config | Select-String '^name:'      # TEM que ser arctron-teste
+cd <pasta-onde-clonou>\arctron-teste
+docker compose config | Select-String '^name:'      # confira o nome do projeto
 docker compose --profile woocommerce down -v
-cd D:\sites
+cd ..
 Remove-Item -Recurse -Force arctron-teste
-cd D:\sites\arctron
-docker compose --profile woocommerce up -d
 ```
 
-O ambiente original volta com os dados de antes, porque os volumes dele nunca foram
-tocados.
+Linux/macOS:
+
+```sh
+cd <pasta-onde-clonou>/arctron-teste
+docker compose config | grep '^name:'               # confira o nome do projeto
+docker compose --profile woocommerce down -v
+cd .. && rm -rf arctron-teste
+```
+
+Se você desligou outra cópia no passo 1, volte a ela e rode
+`docker compose --profile woocommerce up -d`: os dados de antes continuam lá, porque os
+volumes dela nunca foram tocados.
