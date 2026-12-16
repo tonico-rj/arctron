@@ -1,6 +1,6 @@
 # Testes automatizados
 
-O que cada teste do projeto verifica. São **171 testes no backend** (PHPUnit), **62 no
+O que cada teste do projeto verifica. São **186 testes no backend** (PHPUnit), **62 no
 frontend** (Vitest e Testing Library) e **3 de ponta a ponta** (Playwright, no navegador). Os nomes abaixo vêm das próprias suítes, e os
 números batem com a saída de `php artisan test` e `npm test`.
 
@@ -26,12 +26,12 @@ O CI do GitHub roda os três a cada push ([workflow](../.github/workflows/integr
 - **Frontend com a API simulada.** O `fetch` é substituído por respostas de teste
   ([renderizar.tsx](../frontend/src/testes/renderizar.tsx)).
 
-## Backend: 171 testes
+## Backend: 186 testes
 
 | Área | Testes | Arquivo |
 |------|-------:|---------|
 | [Registro de compras](#registro-de-compras) | 28 | `Feature/Api/RegistrarCompraTest.php` |
-| [Consulta de compras](#consulta-de-compras) | 35 | `Feature/Api/ListarComprasTest.php` |
+| [Consulta de compras](#consulta-de-compras) | 36 | `Feature/Api/ListarComprasTest.php` |
 | [Indicadores](#indicadores) | 16 | `Feature/Api/IndicadoresTest.php` |
 | [Totais por cliente e por produto](#totais-por-cliente-e-por-produto) | 10 | `Feature/Api/TotaisTest.php` |
 | [Clientes sem comprar](#clientes-sem-comprar) | 10 | `Feature/Api/ClientesInativosTest.php` |
@@ -40,7 +40,7 @@ O CI do GitHub roda os três a cada push ([workflow](../.github/workflows/integr
 | [Regras do banco de dados](#regras-do-banco-de-dados) | 20 | `Feature/BancoDeDados/` |
 | [Documentação da API](#documentação-da-api) | 5 | `Feature/DocumentacaoApiTest.php` |
 | [Ambiente e fila](#ambiente-e-fila) | 4 | `Feature/SaudeTest.php`, `Feature/TestarFilaComandoTest.php` |
-| [CPF e dinheiro](#cpf-e-dinheiro) | 13 | `Unit/CpfTest.php`, `Unit/DinheiroTest.php` |
+| [CPF e dinheiro](#cpf-e-dinheiro) | 27 | `Unit/CpfTest.php`, `Unit/DinheiroTest.php` |
 
 Os testes de "dados inválidos" usam *data providers*: um mesmo teste roda com vários casos,
 e cada caso conta como um teste. Por isso o total passa do número de métodos.
@@ -78,7 +78,9 @@ e cada caso conta como um teste. Por isso o total passa do número de métodos.
   inteiro), período de um dia, valor mínimo, faixa de valor, busca geral por código, nome,
   e-mail e CPF, filtros combinados e sem resultado.
 - **Busca:** não ignora os demais filtros, e os curingas do LIKE (`%`, `_`) são buscados
-  literalmente.
+  literalmente. Um termo com letras, como `WOO-2`, não procura os seus dígitos no CPF (antes,
+  o "2" encontrava qualquer cliente com 2 no CPF); só números e pontuação, como `529.98`,
+  continuam buscando no CPF.
 - **Ordenação e paginação:** ordena por valor, pagina os resultados, e os links de
   paginação mantêm os filtros.
 - **Filtros inválidos (8 casos), recusados:** data em outro formato, data final antes da
@@ -125,7 +127,8 @@ e cada caso conta como um teste. Por isso o total passa do número de métodos.
   conta como zero dias.
 - **Lista:** quem está há mais tempo sem comprar vem primeiro; filtrar pela faixa não
   muda o resumo.
-- **Filtros:** estado e origem; busca por nome, e-mail ou CPF.
+- **Filtros:** estado e origem; busca por nome, e-mail ou CPF (um termo com letras não
+  procura os seus dígitos no CPF).
 - **Paginação**, faixas zeradas quando não há compras e validação dos parâmetros.
 
 ### Assistente de IA
@@ -199,8 +202,11 @@ Swagger gerado do código não fica desatualizado.
 
 - **CPF (10 testes):** válido com e sem pontuação, primeiro ou segundo dígito errado, todos
   os dígitos iguais, curto demais, longo demais e vazio; e a remoção da pontuação.
-- **Dinheiro (3):** converte para centavos sem erro de `float`, converte de centavos para
-  decimal e formata em reais.
+- **Dinheiro (17):** converte para centavos sem erro de `float` (0,1 + 0,2 dá exatamente 30
+  centavos); lê texto, inteiro e o float que vem do JSON, com 1 ou 2 casas, sem zero à
+  esquerda, negativo e o maior valor aceito pela API (13 casos); arredonda a terceira casa
+  como o `round` do PHP; recusa texto que não é número (`12,50`); converte de centavos para
+  decimal e formata em reais com separador de milhar.
 
 ## Frontend: 62 testes
 

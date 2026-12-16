@@ -52,6 +52,7 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   -> `App\Consultas\ConsultarCompras` (filtros LIKE escapados, paginação). Ver `docs/decisoes/008`.
 - Filtros compartilhados: `FiltrosComprasRequest` (base) e `App\Consultas\FiltrarCompras`
   (colunas sempre qualificadas com `compras.`), usados pela listagem e pelos indicadores.
+  A `busca` só procura no CPF quando o termo parece um CPF (`FiltrarCompras::digitosDeCpf`).
 - Integração WooCommerce: webhook `POST /api/integracoes/woocommerce/pedidos` (assinatura HMAC,
   middleware `ValidarAssinaturaWooCommerce`) -> job `ImportarPedidoWooCommerce` ->
   `Integracoes\WooCommerce\ConversorPedido` (formato de `POST /api/compras`) -> mesmas regras de
@@ -69,7 +70,8 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
   `ASSISTENTE_PROVEDOR`) -> ferramentas de leitura em `FerramentasVendas`, que reaproveitam as
   consultas do painel. A IA nunca recebe SQL, CPF nem e-mail. Chave em `GEMINI_API_KEY`
   (`backend/.env`, nunca no Git). Testes usam `Http::fake`. Ver `docs/decisoes/014`.
-- `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos, nunca float).
+- `App\Suporte\Cpf` e `App\Suporte\Dinheiro` (contas em centavos; o valor é lido como texto,
+  casa a casa, e nenhuma conta usa float).
 - Fuso `America/Sao_Paulo`; datas recebidas são convertidas antes de gravar.
 - Documentação da API (Scramble, `/docs/api`) é gerada do código: docblock do método do
   controller = título (1ª linha) + descrição; comentários com `@example` acima das regras de

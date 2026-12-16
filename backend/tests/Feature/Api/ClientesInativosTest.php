@@ -133,6 +133,8 @@ class ClientesInativosTest extends TestCase
         $this->assertSame(['João Lima'], $nomes('joao@'));
         $this->assertSame(['João Lima'], $nomes('111.444'));
         $this->assertSame([], $nomes('100%'));
+        // Termo com letras não procura os dígitos no CPF: o 5 de "lima 5" está no CPF da Maria
+        $this->assertSame([], $nomes('lima 5'));
         // O resumo também considera só os clientes encontrados
         $this->assertSame(1, array_sum(array_column($this->consultar(['busca' => 'mari'])['data']['faixas'], 'quantidade_clientes')));
     }

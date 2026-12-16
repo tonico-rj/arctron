@@ -193,7 +193,7 @@ class RegistrarCompraRequest extends FormRequest
                 sprintf(
                     'O valor total (%s) deve ser igual à soma dos produtos (%s).',
                     Dinheiro::formatar($valorTotal),
-                    Dinheiro::formatar($somaCentavos / 100),
+                    Dinheiro::formatarCentavos($somaCentavos),
                 ),
             );
         }

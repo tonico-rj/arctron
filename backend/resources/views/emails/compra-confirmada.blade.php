@@ -14,7 +14,7 @@ Recebemos sua compra **{{ $compra->codigo_referencia }}**, realizada em
 | {{ $item->produto->nome }} | {{ $item->quantidade }} | {{ Dinheiro::formatar($item->valor_unitario) }} | {{ Dinheiro::formatar($item->valor_total) }} |
 @endforeach
 | | | **Subtotal** | {{ Dinheiro::formatar($compra->valor_total) }} |
-@if ((float) $compra->valor_desconto > 0)
+@if (Dinheiro::paraCentavos($compra->valor_desconto) > 0)
 | | | **Desconto** | <span style="color: #c62828;">-{{ Dinheiro::formatar($compra->valor_desconto) }}</span> |
 @endif
 | | | **Total pago** | **{{ Dinheiro::formatar($compra->valor_final) }}** |

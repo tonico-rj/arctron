@@ -57,7 +57,7 @@ class ConsultarClientesInativos
                 ->whereLike('clientes.nome', FiltrarCompras::contendo($texto))
                 ->orWhereLike('clientes.email', FiltrarCompras::contendo($texto))
                 ->when(
-                    preg_replace('/\D/', '', $texto),
+                    FiltrarCompras::digitosDeCpf($texto),
                     fn (Builder $c, string $digitos) => $c->orWhereLike('clientes.cpf', FiltrarCompras::contendo($digitos)),
                 )
             ))
