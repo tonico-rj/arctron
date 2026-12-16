@@ -280,8 +280,9 @@ teste que falhou, sirva o relatório pelo container e abra http://localhost:9323
 docker compose --profile e2e run --rm --no-deps -p 9323:9323 e2e npx playwright show-report relatorio --host 0.0.0.0
 ```
 
-O comando `npx playwright show-report relatorio` que o Playwright sugere no fim da execução
-vale só dentro do container; na máquina, use uma das duas formas acima.
+O fim da execução mostra esses comandos (e os de macOS e Linux). A dica padrão do Playwright,
+`npx playwright show-report relatorio`, só funciona dentro do container e foi trocada por esse
+aviso (`e2e/apoio/avisoRelatorio.ts`).
 
 ## O que os testes não cobrem
 
