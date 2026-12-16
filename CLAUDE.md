@@ -88,6 +88,8 @@ negócio, transação) -> evento -> listener `ShouldQueue` -> e-mail.
 - Gráficos: uma cor (`--serie-1`; desconto empilhado em `--serie-desconto`; faixas de clientes
   sem comprar em `--status-*`, sempre com rótulo escrito), visão em tabela em todo gráfico, tooltip acessível por
   teclado. Tokens de cor em `src/index.css` (claro/escuro). Ver `docs/decisoes/011`.
+- `frontend/public/.htaccess`: roteamento do React na hospedagem Apache (vai para `dist/` no build; a URL da API entra por `VITE_URL_API`).
+- Documentação para o avaliador: `README.md` (visão geral, mapa do desafio, arquitetura, produção), `docs/apresentacao.md` (roteiro) e `docs/imagens/` (capturas; refazer se a interface mudar).
 - Testes com Vitest + Testing Library em `src/**/*.test.ts(x)`, simulando o `fetch`
   (`src/testes/renderizar.tsx`).
 

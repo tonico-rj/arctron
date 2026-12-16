@@ -2,22 +2,90 @@
 
 [![Integração contínua](https://github.com/tonico-rj/arctron/actions/workflows/integracao-continua.yml/badge.svg)](https://github.com/tonico-rj/arctron/actions/workflows/integracao-continua.yml)
 
-Solução para o [Desafio Fullstack Arctron](docs/desafio.md): API em Laravel para
-registrar e consultar compras, métricas agregadas, dashboard em React, fila de
-mensagens com RabbitMQ e integração com e-commerce.
+Solução para o [Desafio Fullstack Arctron](docs/desafio.md): uma API em Laravel que
+registra e consulta compras e calcula métricas, um dashboard em React, fila de
+mensagens com RabbitMQ, integração com uma loja WooCommerce e um assistente de IA
+que responde perguntas sobre as vendas.
 
-> 🚧 Projeto em construção. Este README será completado a cada etapa.
+![Painel de compras](docs/imagens/painel.png)
+
+**Destaques**
+
+- **Compras idempotentes:** o reenvio do mesmo código de referência é ignorado
+  (200, sem erro), o que também protege contra os reenvios de webhook.
+- **Dinheiro sem surpresas:** `DECIMAL`, valores sempre positivos (`CHECK`) e valores
+  derivados calculados pelo próprio banco.
+- **Fila configurável:** RabbitMQ no Docker; `database` + cron na hospedagem
+  compartilhada, sem mudar código.
+- **Indicadores em SQL**, com cache invalidado a cada compra registrada.
+- **WooCommerce:** webhook com assinatura HMAC e uma loja de demonstração pronta
+  (produtos, clientes e cupons).
+- **Assistente de IA** que nunca escreve SQL: só chama consultas de leitura prontas.
+- **Documentação da API (OpenAPI/Swagger) gerada do código**, 15 decisões de
+  arquitetura registradas e integração contínua no GitHub Actions.
+
+Para demonstrar o projeto, veja o [roteiro de apresentação](docs/apresentacao.md).
+
+## O que o desafio pediu e onde está
+
+| Pedido do enunciado | Onde está |
+|---------------------|-----------|
+| Processar compras (código, desconto, valor, data, produtos, cliente, observações) | [`POST /api/compras`](#registrar-uma-compra--post-apicompras): validação em português, CPF válido, soma dos produtos conferida |
+| Segundo envio com o mesmo código é ignorado | Registro idempotente: `200` com `"duplicada": true` ([decisão 005](docs/decisoes/005-registro-idempotente.md)) |
+| Consultar compras filtrando por código, cliente, data e valor | [`GET /api/compras`](#consultar-compras--get-apicompras), com busca, ordenação e paginação |
+| Dados agregados (quantidades, totais e médias; por cliente e por produto) | [`GET /api/indicadores`](#indicadores--get-apiindicadores) |
+| Frontend com dashboard e listagem com os mesmos filtros | Abas **Painel** e **Compras** ([Painel (frontend)](#painel-frontend)) |
+| Integração com um e-commerce | [WooCommerce](#integração-com-o-woocommerce): o pedido pago vira compra por webhook |
+| Laravel ou Symfony, banco à escolha, React | Laravel 13, MySQL 8.4 e React 19 |
+| README com instruções de execução e testes | Este arquivo: [Como rodar](#como-rodar) e [Testes e integração contínua](#testes-e-integração-contínua) |
+| Diferenciais: testes, Docker, documentação, código limpo, GitHub, broker | Testes automatizados no CI, `docker compose up`, Swagger e decisões em `docs/`, RabbitMQ |
+
+Os nomes do domínio estão em português, por convenção do projeto: `compras`,
+`produtos` e `clientes` são as `purchases`, `products` e `customers` do enunciado.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    loja["Loja WooCommerce"] -->|"webhook assinado (HMAC)"| webhook["Webhook"]
+    externo["Sistemas externos"] -->|"POST /api/compras (token)"| registrar["RegistrarCompra<br/>(idempotente, em transação)"]
+    webhook -->|"job na fila"| conversor["ConversorPedido"]
+    conversor --> registrar
+    registrar --> mysql[("MySQL")]
+    registrar -->|"evento CompraRegistrada"| fila[["Fila: RabbitMQ<br/>ou tabela jobs"]]
+    fila --> email["E-mail de confirmação"]
+    mysql --> consultas["Consultas e indicadores<br/>(agregações em SQL)"]
+    consultas --> api["API REST + Swagger"]
+    api --> painel["Painel React"]
+    api --> assistente["Assistente de IA (Gemini)"]
+    assistente -->|"3 ferramentas de leitura"| consultas
+```
+
+- **Escrita:** `FormRequest` (valida e normaliza) -> objeto `Dados` imutável (valores
+  em centavos) -> ação `RegistrarCompra` (regra de negócio, em transação) -> evento ->
+  *listener* na fila -> e-mail. A integração com o WooCommerce só converte o pedido
+  para o formato da API e reaproveita as mesmas regras.
+- **Leitura:** os mesmos filtros alimentam a listagem, os indicadores e o assistente,
+  então os números sempre batem entre as telas. As somas e médias são feitas em SQL,
+  nunca em `float` no PHP.
+- **Frontend:** React Query para os dados, filtros na URL e um único módulo de
+  formatação em pt-BR.
+- As decisões, com contexto e consequências, estão em
+  [docs/decisoes](docs/decisoes/README.md).
 
 ## Tecnologias
 
-| Camada         | Tecnologia                        |
-|----------------|-----------------------------------|
-| Backend        | Laravel 13 (PHP 8.4)              |
-| Frontend       | React 19 + Vite + TypeScript      |
-| Banco de dados | MySQL 8.4                         |
-| Fila           | RabbitMQ 4                        |
-| E-mail (dev)   | Mailpit                           |
-| Ambiente       | Docker + Docker Compose           |
+| Camada         | Tecnologia                                                      |
+|----------------|-----------------------------------------------------------------|
+| Backend        | Laravel 13 (PHP 8.4), Sanctum (token), Scramble (OpenAPI)       |
+| Frontend       | React 19, Vite, TypeScript, React Query, Recharts               |
+| Banco de dados | MySQL 8.4                                                       |
+| Fila           | RabbitMQ 4 (desenvolvimento) ou tabela `jobs` (hospedagem)      |
+| E-commerce     | WooCommerce (loja de demonstração opcional)                     |
+| IA             | Gemini (plano gratuito), isolado atrás de uma interface         |
+| Qualidade      | PHPUnit, Vitest, Pint, Larastan, oxlint, GitHub Actions         |
+| E-mail (dev)   | Mailpit                                                         |
+| Ambiente       | Docker + Docker Compose                                         |
 
 ## Como rodar
 
@@ -78,12 +146,17 @@ Em http://localhost:5173:
 - **Compras:** listagem com ordenação por coluna, paginação e detalhe da compra
   (clique no código).
 - **Filtros** (período, estado, busca e "Mais filtros": código, nome, e-mail,
-  CPF e faixa de valor) valem para as duas abas e ficam na URL: recarregar ou
-  compartilhar o link mantém o mesmo recorte.
+  CPF e faixa de valor) valem para o Painel e para as Compras (na aba Clientes só
+  Estado e Busca) e ficam na URL: recarregar ou compartilhar o link mantém o
+  mesmo recorte.
 - **Clientes:** clientes por faixa de dias sem comprar, com busca e estado.
 - **Assistente:** perguntas em português sobre as vendas, respondidas por IA
   (Gemini) com os dados do sistema. Veja [Assistente de IA](#assistente-de-ia).
 - Descontos aparecem negativos e em vermelho; no banco eles são sempre positivos.
+
+| Compras | Clientes sem comprar |
+|---------|----------------------|
+| ![Listagem de compras](docs/imagens/compras.png) | ![Clientes sem comprar](docs/imagens/clientes.png) |
 
 Decisões de visualização em [docs/decisoes/011](docs/decisoes/011-painel-frontend.md).
 
@@ -94,6 +167,8 @@ A aba **Assistente** responde perguntas como "Quanto vendemos este mês?" ou
 banco: ela só chama três consultas prontas (indicadores, busca de compras e
 clientes sem comprar), com os mesmos filtros e cálculos do painel, e cada
 resposta mostra quais consultas usou.
+
+![Assistente de vendas](docs/imagens/assistente.png)
 
 Para ativar (gratuito):
 
@@ -341,7 +416,12 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 > **Linux:** para criar arquivos com `artisan make:*` sem ficarem com dono root,
 > use `docker compose exec -u www-data api php artisan ...`.
 
-## Integração contínua
+## Testes e integração contínua
+
+O backend tem testes de feature (API, regras do banco, integração, assistente com o
+Gemini simulado) e unitários, que rodam num MySQL separado (`arctron_teste`); o
+frontend usa Vitest com Testing Library. Na revisão final são 163 testes no
+backend e 49 no frontend.
 
 A cada push (o resultado aparece no pull request), o GitHub Actions roda
 ([workflow](.github/workflows/integracao-continua.yml)):
@@ -361,6 +441,61 @@ docker compose exec api php artisan test
 docker compose exec frontend sh -c "npm run build && npm run lint && npm test"
 ```
 
+## Produção (hospedagem compartilhada)
+
+O mesmo código roda numa hospedagem compartilhada (como a Hostinger), sem Docker,
+RabbitMQ nem worker permanente. Os passos abaixo foram validados localmente (fila
+`database` processada como um cron faria, build do frontend e roteamento em um
+Apache); o projeto ainda não foi publicado.
+
+**API (`backend/`)**
+
+1. Use PHP 8.3 ou superior (com `pdo_mysql`, `intl`, `bcmath`, `zip`) e aponte o
+   domínio da API para `backend/public`.
+2. Instale as dependências: `composer install --no-dev --optimize-autoloader`.
+3. Crie o `backend/.env` de produção a partir do `.env.example`, ajustando:
+
+   | Variável | Valor |
+   |----------|-------|
+   | `APP_ENV` / `APP_DEBUG` | `production` / `false` |
+   | `APP_KEY` | gere com `php artisan key:generate` |
+   | `DB_*` | dados do MySQL da hospedagem |
+   | `QUEUE_CONNECTION` | `database` (a fila vira a tabela `jobs`) |
+   | `MAIL_*` | SMTP real (no Docker é o Mailpit) |
+   | `WOOCOMMERCE_SEGREDO_WEBHOOK` | segredo configurado no webhook da loja |
+   | `GEMINI_API_KEY` | opcional: sem ela o assistente fica desativado |
+
+4. Rode `php artisan migrate --force` e `php artisan optimize`.
+5. Gere o token de quem vai enviar compras: `php artisan api:gerar-token <sistema>`.
+6. Cadastre no painel da hospedagem um **cron a cada minuto** que processa a fila:
+
+   ```
+   * * * * * cd /caminho/backend && php artisan queue:work --stop-when-empty --max-time=55
+   ```
+
+   Os e-mails e os pedidos da loja levam até cerca de 1 minuto para serem
+   processados, o que é aceitável aqui ([decisão 001](docs/decisoes/001-fila-configuravel.md)).
+
+**Painel (`frontend/`)**
+
+```sh
+docker compose exec -e VITE_URL_API=https://api.seudominio.com/api frontend npm run build
+```
+
+Publique o conteúdo de `frontend/dist`. Ele inclui um `.htaccess` que devolve o
+`index.html` para rotas como `/compras`. A API aceita requisições de outro domínio
+(CORS aberto em `/api`), então o painel e a API podem ficar em endereços diferentes.
+
+## Limitações conhecidas e próximos passos
+
+- As consultas e o painel são abertos (só o envio de compras e o webhook exigem
+  credencial, [decisão 006](docs/decisoes/006-autenticacao-por-token.md)). Num produto
+  real, o painel teria login e as consultas seriam restritas.
+- O webhook usa um único segredo, ou seja, uma loja por instalação.
+- O cache dos indicadores fica no banco; com mais volume, Redis.
+- O assistente usa o plano gratuito do Gemini, sujeito a limites e a períodos de
+  alta demanda; a conversa é guardada só no navegador.
+
 ## Problemas comuns
 
 | Sintoma | Solução |
@@ -374,10 +509,17 @@ docker compose exec frontend sh -c "npm run build && npm run lint && npm test"
 ## Estrutura
 
 ```
-backend/    API Laravel
-frontend/   Dashboard React
-docker/     Dockerfile e configurações (PHP, nginx)
-docs/       Enunciado do desafio e decisões de arquitetura (docs/decisoes)
+backend/        API Laravel
+  app/Acoes/        regras de negócio (RegistrarCompra)
+  app/Assistente/   IA: provedor Gemini e ferramentas de leitura
+  app/Consultas/    filtros, listagem, indicadores e clientes sem comprar (SQL)
+  app/Dados/        objetos imutáveis de transferência (valores em centavos)
+  app/Integracoes/  WooCommerce (conversor de pedidos)
+  app/Http/         controllers, requests e resources
+frontend/       Dashboard React (src/api, src/filtros, src/paginas, src/componentes)
+docker/         Dockerfile e configurações (PHP, nginx, MySQL, loja WooCommerce)
+docs/           enunciado, decisões de arquitetura, roteiro de apresentação e imagens
+.github/        workflow de integração contínua
 ```
 
 ## Modelo de dados
@@ -395,3 +537,17 @@ clientes 1───N compras 1───N itens_compra N───1 produtos
 
 Todos os valores são positivos, garantidos por `CHECK` constraints no banco.
 Detalhes e justificativas em [docs/decisoes](docs/decisoes/README.md).
+
+## Decisões de arquitetura
+
+Cada decisão registra o contexto, o que foi escolhido e o que se perde com a
+escolha. O [índice completo](docs/decisoes/README.md) tem as 15; as que mais
+explicam o desenho:
+
+| Tema | Decisão |
+|------|---------|
+| Dinheiro | [002](docs/decisoes/002-valores-monetarios.md): `DECIMAL`, valores positivos e colunas geradas pelo banco |
+| Duplicidade | [005](docs/decisoes/005-registro-idempotente.md): registro idempotente |
+| Fila | [001](docs/decisoes/001-fila-configuravel.md): RabbitMQ no Docker, `database` na hospedagem |
+| Integração | [012](docs/decisoes/012-integracao-woocommerce.md): webhook assinado e conversão do pedido |
+| IA | [014](docs/decisoes/014-assistente-ia.md): ferramentas de leitura, sem SQL livre |
