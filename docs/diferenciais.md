@@ -15,7 +15,7 @@ caminho do código para conferir. Quando um item é atendido só em parte, isso 
 
 ## 1. Testes automatizados
 
-- **Backend:** 163 testes (PHPUnit) rodando em MySQL, o mesmo banco do projeto, em um
+- **Backend:** 161 testes (PHPUnit) rodando em MySQL, o mesmo banco do projeto, em um
   banco separado (`arctron_teste`). Cobrem validação, idempotência, filtros, indicadores
   com valores calculados à mão, regras do banco (`CHECK`, colunas geradas), webhook do
   WooCommerce e assistente de IA. Veja [backend/tests](../backend/tests).
