@@ -441,51 +441,6 @@ docker compose exec api php artisan test
 docker compose exec frontend sh -c "npm run build && npm run lint && npm test"
 ```
 
-## Produção (hospedagem compartilhada)
-
-O mesmo código roda numa hospedagem compartilhada (como a Hostinger), sem Docker,
-RabbitMQ nem worker permanente. Os passos abaixo foram validados localmente (fila
-`database` processada como um cron faria, build do frontend e roteamento em um
-Apache); o projeto ainda não foi publicado.
-
-**API (`backend/`)**
-
-1. Use PHP 8.3 ou superior (com `pdo_mysql`, `intl`, `bcmath`, `zip`) e aponte o
-   domínio da API para `backend/public`.
-2. Instale as dependências: `composer install --no-dev --optimize-autoloader`.
-3. Crie o `backend/.env` de produção a partir do `.env.example`, ajustando:
-
-   | Variável | Valor |
-   |----------|-------|
-   | `APP_ENV` / `APP_DEBUG` | `production` / `false` |
-   | `APP_KEY` | gere com `php artisan key:generate` |
-   | `DB_*` | dados do MySQL da hospedagem |
-   | `QUEUE_CONNECTION` | `database` (a fila vira a tabela `jobs`) |
-   | `MAIL_*` | SMTP real (no Docker é o Mailpit) |
-   | `WOOCOMMERCE_SEGREDO_WEBHOOK` | segredo configurado no webhook da loja |
-   | `GEMINI_API_KEY` | opcional: sem ela o assistente fica desativado |
-
-4. Rode `php artisan migrate --force` e `php artisan optimize`.
-5. Gere o token de quem vai enviar compras: `php artisan api:gerar-token <sistema>`.
-6. Cadastre no painel da hospedagem um **cron a cada minuto** que processa a fila:
-
-   ```
-   * * * * * cd /caminho/backend && php artisan queue:work --stop-when-empty --max-time=55
-   ```
-
-   Os e-mails e os pedidos da loja levam até cerca de 1 minuto para serem
-   processados, o que é aceitável aqui ([decisão 001](docs/decisoes/001-fila-configuravel.md)).
-
-**Painel (`frontend/`)**
-
-```sh
-docker compose exec -e VITE_URL_API=https://api.seudominio.com/api frontend npm run build
-```
-
-Publique o conteúdo de `frontend/dist`. Ele inclui um `.htaccess` que devolve o
-`index.html` para rotas como `/compras`. A API aceita requisições de outro domínio
-(CORS aberto em `/api`), então o painel e a API podem ficar em endereços diferentes.
-
 ## Limitações conhecidas e próximos passos
 
 - As consultas e o painel são abertos (só o envio de compras e o webhook exigem
