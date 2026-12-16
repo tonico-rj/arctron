@@ -173,9 +173,9 @@ cada página compõe componentes menores:
 App ─ StatusApi · BarraFiltros · rotas
       ├── Painel     ─ CartoesIndicadores · CartaoGrafico · CartaoRanking ×2 · VendasPorEstado
       │                · ListaCompletaTotais
-      ├── Compras    ─ DetalheCompra
-      ├── Clientes   ─ ClientesInativos
-      └── Assistente ─ TextoFormatado
+      ├── Compras    ─ TabelaCompras · Paginacao · DetalheCompra
+      ├── Clientes   ─ ClientesInativos · Paginacao
+      └── Assistente ─ SugestoesPerguntas · MensagemConversa · FormularioPergunta
 ```
 
 A árvore de arquivos completa, os hooks e os pontos que ainda podem virar componentes
@@ -455,7 +455,7 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 O backend tem testes de feature (API, regras do banco, integração, assistente com o
 Gemini simulado) e unitários, que rodam num MySQL separado (`arctron_teste`); o
 frontend usa Vitest com Testing Library. Na revisão final são 171 testes no
-backend e 52 no frontend. O que cada um verifica está em [docs/testes.md](docs/testes.md).
+backend e 62 no frontend. O que cada um verifica está em [docs/testes.md](docs/testes.md).
 
 A cada push (o resultado aparece no pull request), o GitHub Actions roda
 ([workflow](.github/workflows/integracao-continua.yml)):
