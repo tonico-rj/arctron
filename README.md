@@ -21,7 +21,7 @@ que responde perguntas sobre as vendas.
 - **WooCommerce:** webhook com assinatura HMAC e uma loja de demonstração pronta
   (produtos, clientes e cupons).
 - **Assistente de IA** que nunca escreve SQL: só chama consultas de leitura prontas.
-- **Documentação da API (OpenAPI/Swagger) gerada do código**, 15 decisões de
+- **Documentação da API (OpenAPI/Swagger) gerada do código**, 16 decisões de
   arquitetura registradas e integração contínua no GitHub Actions.
 
 Para demonstrar o projeto, veja o [roteiro de apresentação](docs/apresentacao.md).
@@ -455,16 +455,18 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 O backend tem testes de feature (API, regras do banco, integração, assistente com o
 Gemini simulado) e unitários, que rodam num MySQL separado (`arctron_teste`); o
 frontend usa Vitest com Testing Library. Na revisão final são 171 testes no
-backend e 62 no frontend. O que cada um verifica está em [docs/testes.md](docs/testes.md).
+backend e 62 no frontend, mais 3 de ponta a ponta com o Playwright, que registram
+uma compra pela API e a conferem no painel, no navegador. O que cada um verifica
+está em [docs/testes.md](docs/testes.md).
 
 A cada push (o resultado aparece no pull request), o GitHub Actions roda
 ([workflow](.github/workflows/integracao-continua.yml)):
 
-| Backend | Frontend |
-|---|---|
-| Pint (estilo) | build com TypeScript |
-| Larastan (análise estática, nível 6) | oxlint |
-| testes no MySQL 8.4 | testes com Vitest |
+| Backend | Frontend | Ponta a ponta |
+|---|---|---|
+| Pint (estilo) | build com TypeScript | sobe o ambiente com o Docker Compose |
+| Larastan (análise estática, nível 6) | oxlint | testes com o Playwright |
+| testes no MySQL 8.4 | testes com Vitest | |
 
 Para rodar o mesmo localmente:
 
@@ -473,6 +475,7 @@ docker compose exec api vendor/bin/pint --test
 docker compose exec api vendor/bin/phpstan analyse --memory-limit=1G
 docker compose exec api php artisan test
 docker compose exec frontend sh -c "npm run build && npm run lint && npm test"
+docker compose --profile e2e run --rm e2e
 ```
 
 ## Limitações conhecidas e próximos passos
@@ -507,6 +510,7 @@ backend/        API Laravel
   app/Integracoes/  WooCommerce (conversor de pedidos)
   app/Http/         controllers, requests e resources
 frontend/       Dashboard React (src/api, src/filtros, src/paginas, src/componentes)
+e2e/            testes de ponta a ponta (Playwright)
 docker/         Dockerfile e configurações (PHP, nginx, MySQL, loja WooCommerce)
 docs/           enunciado, decisões de arquitetura, roteiro de apresentação e imagens
 .github/        workflow de integração contínua
@@ -533,7 +537,7 @@ Detalhes e justificativas em [docs/decisoes](docs/decisoes/README.md).
 ## Decisões de arquitetura
 
 Cada decisão registra o contexto, o que foi escolhido e o que se perde com a
-escolha. O [índice completo](docs/decisoes/README.md) tem as 15; as que mais
+escolha. O [índice completo](docs/decisoes/README.md) tem as 16; as que mais
 explicam o desenho:
 
 | Tema | Decisão |

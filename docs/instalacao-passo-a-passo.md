@@ -115,6 +115,18 @@ docker compose exec frontend npm test
 **Esperado:** `171 passed` no backend e `62 passed` no frontend. O banco de testes
 (`arctron_teste`) é criado sozinho na primeira subida do MySQL.
 
+Opcional, os testes de ponta a ponta no navegador (a primeira vez baixa a imagem do
+Playwright, cerca de 2,6 GB):
+
+```powershell
+docker compose --profile e2e run --rm e2e
+```
+
+**Esperado:** `3 passed`. O teste apaga, no fim, a compra que registrou. O relatório fica
+em `e2e\relatorio\index.html`: abra com `start e2e\relatorio\index.html` (a sugestão
+`npx playwright show-report` que aparece no fim vale só dentro do container; veja
+[docs/testes.md](testes.md#ponta-a-ponta-3-testes)).
+
 Opcional, as verificações que o CI faz:
 
 ```powershell

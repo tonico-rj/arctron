@@ -20,3 +20,4 @@ e as consequências (inclusive o que se perde com a escolha).
 | 013 | [Clientes sem comprar e percentual de desconto](013-clientes-sem-comprar.md) |
 | 014 | [Assistente de IA sobre as vendas](014-assistente-ia.md) |
 | 015 | [Integração contínua (GitHub Actions)](015-integracao-continua.md) |
+| 016 | [Testes de ponta a ponta (Playwright)](016-testes-ponta-a-ponta.md) |

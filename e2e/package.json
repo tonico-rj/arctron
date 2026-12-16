@@ -1,0 +1,13 @@
+{
+  "name": "arctron-e2e",
+  "private": true,
+  "description": "Testes de ponta a ponta: API + painel no navegador (Playwright)",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.52.0",
+    "mysql2": "^3.14.1"
+  }
+}
