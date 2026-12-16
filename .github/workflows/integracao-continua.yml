@@ -105,3 +105,31 @@ jobs:
 
       - name: Testes (Vitest)
         run: npm test
+
+  # Sobe o ambiente inteiro com o Docker Compose, como na máquina de quem
+  # avalia, e roda o fluxo principal no navegador: registrar uma compra pela
+  # API e conferi-la na listagem e no painel.
+  ponta-a-ponta:
+    name: Ponta a ponta (Playwright)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Subir o ambiente
+        run: docker compose up -d --build --wait --wait-timeout 600
+
+      - name: Testes de ponta a ponta
+        run: docker compose --profile e2e run --rm e2e
+
+      - name: Logs do ambiente (em caso de falha)
+        if: failure()
+        run: docker compose logs --tail 100 api nginx frontend
+
+      - name: Relatório do Playwright (em caso de falha)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-ponta-a-ponta
+          path: e2e/relatorio
+          retention-days: 7

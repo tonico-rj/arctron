@@ -13,6 +13,9 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+    // Os testes de ponta a ponta (pasta e2e) acessam o Vite pelo nome do
+    // serviço na rede do Docker, que não é "localhost"
+    allowedHosts: ['frontend'],
     // Pastas do Windows montadas no Docker não avisam o container sobre
     // alterações; o polling faz o hot reload funcionar mesmo assim.
     watch: {

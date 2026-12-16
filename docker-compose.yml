@@ -123,6 +123,31 @@ services:
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
+  # Testes de ponta a ponta (opcional). Rodar com o ambiente no ar:
+  #   docker compose --profile e2e run --rm e2e
+  # Registra uma compra pela API e a confere no painel com o Playwright; no fim
+  # apaga o que gravou (ver docs/testes.md).
+  # ---------------------------------------------------------------------------
+  e2e:
+    profiles: ["e2e"]
+    image: mcr.microsoft.com/playwright:v1.52.0-noble
+    working_dir: /e2e
+    command: sh -c "npm ci --no-audit --no-fund && npx playwright test"
+    environment:
+      URL_PAINEL: http://frontend:5173
+      URL_API: http://nginx
+      DB_HOST: mysql
+      DB_DATABASE: ${DB_DATABASE:-arctron}
+      DB_USERNAME: ${DB_USERNAME:-arctron}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - ./e2e:/e2e
+      - node_modules_e2e:/e2e/node_modules
+    depends_on:
+      - frontend
+      - nginx
+
+  # ---------------------------------------------------------------------------
   # Loja WooCommerce de demonstração (opcional). Subir com:
   #   docker compose --profile woocommerce up -d
   # Os pedidos pagos chegam à API pelo webhook e viram compras (docs/decisoes/012).
@@ -200,6 +225,7 @@ services:
 volumes:
   vendor_backend:
   node_modules_frontend:
+  node_modules_e2e:
   dados_mysql:
   dados_rabbitmq:
   dados_woocommerce:
