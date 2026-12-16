@@ -38,7 +38,7 @@ Para demonstrar o projeto, veja o [roteiro de apresentação](docs/apresentacao.
 | Integração com um e-commerce | [WooCommerce](#integração-com-o-woocommerce): o pedido pago vira compra por webhook |
 | Laravel ou Symfony, banco à escolha, React | Laravel 13, MySQL 8.4 e React 19 |
 | README com instruções de execução e testes | Este arquivo: [Como rodar](#como-rodar) e [Testes e integração contínua](#testes-e-integração-contínua) |
-| Diferenciais: testes, Docker, documentação, código limpo, GitHub, broker | Testes automatizados no CI, `docker compose up`, Swagger e decisões em `docs/`, RabbitMQ |
+| Diferenciais: testes, Docker, documentação, código limpo, GitHub, broker | Testes automatizados no CI, `docker compose up`, Swagger e decisões em `docs/`, RabbitMQ. Item a item, com o código: [docs/diferenciais.md](docs/diferenciais.md) |
 
 Os nomes do domínio estão em português, por convenção do projeto: `compras`,
 `produtos` e `clientes` são as `purchases`, `products` e `customers` do enunciado.
@@ -512,6 +512,8 @@ clientes 1───N compras 1───N itens_compra N───1 produtos
 | `itens_compra` | preço praticado na compra; `valor_total` calculado pelo banco      |
 
 Todos os valores são positivos, garantidos por `CHECK` constraints no banco.
+O diagrama entidade-relacionamento e as regras do banco estão em
+[docs/modelo-de-dados.md](docs/modelo-de-dados.md).
 Detalhes e justificativas em [docs/decisoes](docs/decisoes/README.md).
 
 ## Decisões de arquitetura
