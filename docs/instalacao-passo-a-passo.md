@@ -112,7 +112,7 @@ docker compose exec api php artisan test
 docker compose exec frontend npm test
 ```
 
-**Esperado:** `163 passed` no backend e `49 passed` no frontend. O banco de testes
+**Esperado:** `161 passed` no backend e `49 passed` no frontend. O banco de testes
 (`arctron_teste`) é criado sozinho na primeira subida do MySQL.
 
 Opcional, as verificações que o CI faz:
@@ -178,7 +178,7 @@ Marque cada item e anote o que falhar:
 | 4   | Ambiente sobe sem passos manuais (tempo: \_\_\_\_ min)       |     |
 | 5   | Painel, API, Swagger, Mailpit e RabbitMQ abrem               |     |
 | 6   | `migrate:fresh --seed` e painel com 50 compras               |     |
-| 7   | 163 testes no backend e 49 no frontend                       |     |
+| 7   | 161 testes no backend e 49 no frontend                       |     |
 | 8   | Compra: 201, depois 200 e e-mail no Mailpit                  |     |
 | 9   | Loja: pedido vira compra no painel                           |     |
 | 10  | Assistente responde com a chave                              |     |

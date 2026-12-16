@@ -1,6 +1,6 @@
 # Testes automatizados
 
-O que cada teste do projeto verifica. São **163 testes no backend** (PHPUnit) e **49 no
+O que cada teste do projeto verifica. São **161 testes no backend** (PHPUnit) e **49 no
 frontend** (Vitest e Testing Library). Os nomes abaixo vêm das próprias suítes, e os
 números batem com a saída de `php artisan test` e `npm test`.
 
@@ -25,7 +25,7 @@ O CI do GitHub roda os dois a cada push ([workflow](../.github/workflows/integra
 - **Frontend com a API simulada.** O `fetch` é substituído por respostas de teste
   ([renderizar.tsx](../frontend/src/testes/renderizar.tsx)).
 
-## Backend: 163 testes
+## Backend: 161 testes
 
 | Área | Testes | Arquivo |
 |------|-------:|---------|
@@ -39,7 +39,6 @@ O CI do GitHub roda os dois a cada push ([workflow](../.github/workflows/integra
 | [Documentação da API](#documentação-da-api) | 5 | `Feature/DocumentacaoApiTest.php` |
 | [Ambiente e fila](#ambiente-e-fila) | 4 | `Feature/SaudeTest.php`, `Feature/TestarFilaComandoTest.php` |
 | [CPF e dinheiro](#cpf-e-dinheiro) | 13 | `Unit/CpfTest.php`, `Unit/DinheiroTest.php` |
-| Exemplos do Laravel | 2 | `Feature/ExampleTest.php`, `Unit/ExampleTest.php` |
 
 Os testes de "dados inválidos" usam *data providers*: um mesmo teste roda com vários casos,
 e cada caso conta como um teste. Por isso o total passa do número de métodos.
