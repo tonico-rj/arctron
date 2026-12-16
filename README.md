@@ -504,6 +504,7 @@ Publique o conteúdo de `frontend/dist`. Ele inclui um `.htaccess` que devolve o
 | Alterações em Jobs, Listeners ou e-mails não surtem efeito | O worker mantém o código em memória: `docker compose restart fila` |
 | Erro de classe não encontrada após `git pull` | As dependências são reinstaladas ao reiniciar a API: `docker compose restart api fila` |
 | Pedido da loja não virou compra | Só pedidos pagos (processando/concluído) com CPF válido são importados; veja `docker compose logs fila` e `backend/storage/logs/laravel.log` |
+| Cadastro ou login na loja não funciona, ou a página volta sem criar a conta | Se outra loja já esteve aberta em `localhost:8081` no mesmo navegador, o cookie antigo atrapalha: use uma janela anônima |
 | Porta já em uso ao subir o ambiente | Copie `.env.example` para `.env` na raiz e altere as portas |
 
 ## Estrutura
