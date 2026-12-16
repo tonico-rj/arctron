@@ -166,6 +166,20 @@ Em http://localhost:5173:
 
 Decisões de visualização em [docs/decisoes/011](docs/decisoes/011-painel-frontend.md).
 
+**Componentes.** A casca (`App`) renderiza o topo, a barra de filtros e a página da aba;
+cada página compõe componentes menores:
+
+```
+App ─ StatusApi · BarraFiltros · rotas
+      ├── Painel     ─ CartoesIndicadores · CartaoGrafico · CartaoRanking ×2 · VendasPorEstado
+      ├── Compras    ─ DetalheCompra
+      ├── Clientes   ─ ClientesInativos
+      └── Assistente ─ TextoFormatado
+```
+
+A árvore de arquivos completa, os hooks e os pontos que ainda podem virar componentes
+estão em [frontend/estrutura.md](frontend/estrutura.md).
+
 ## Assistente de IA
 
 A aba **Assistente** responde perguntas como "Quanto vendemos este mês?" ou
