@@ -116,13 +116,15 @@ docker compose exec api php artisan api:gerar-token <sistema>  # token para POST
 docker compose restart fila                  # obrigatório após alterar Jobs
 docker compose --profile woocommerce up -d   # loja WooCommerce de demonstração (porta 8081)
 docker compose --profile woocommerce run --rm woocommerce-cli criar-pedido [CUPOM]  # pedido de teste
+docker compose --profile e2e run --rm e2e    # testes de ponta a ponta (Playwright), com o ambiente no ar
 ```
 
 ## Integração contínua
 
 `.github/workflows/integracao-continua.yml` (todo push; resultado aparece no PR): backend com Pint, Larastan
-e testes no MySQL 8.4; frontend com build, oxlint e Vitest. Rode o mesmo localmente antes de
-abrir PR. Ver `docs/decisoes/015`.
+e testes no MySQL 8.4; frontend com build, oxlint e Vitest; ponta a ponta (sobe o Compose e roda o
+Playwright da pasta `e2e/`, que cria o próprio token e apaga o que gravou). Rode o mesmo
+localmente antes de abrir PR. Ver `docs/decisoes/015` e `016`.
 
 ## Arquitetura do ambiente
 
@@ -135,6 +137,7 @@ abrir PR. Ver `docs/decisoes/015`.
 | `mysql`    | Banco de dados                                    | 3307       |
 | `rabbitmq` | Broker + painel                                   | 15672      |
 | `mailpit`  | Caixa de e-mails de teste                         | 8025       |
+| `e2e` (perfil) | Playwright: testes de ponta a ponta da pasta `e2e/` contra `frontend` e `nginx` | — |
 | `woocommerce` (perfil) | Loja WordPress + WooCommerce; `woocommerce-cli` configura, `woocommerce-agendador` entrega webhooks | 8081 |
 
 - Testes usam o banco MySQL `arctron_teste` (RefreshDatabase) e fila `sync`

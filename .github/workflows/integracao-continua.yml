@@ -1,6 +1,6 @@
 # Roda a cada push, em qualquer branch: testes, estilo e análise estática do
-# backend e do frontend. O resultado aparece no pull request da branch.
-# Ver docs/decisoes/015.
+# backend e do frontend, e os testes de ponta a ponta. O resultado aparece no
+# pull request da branch. Ver docs/decisoes/015 e 016.
 name: Integração contínua
 
 on:
