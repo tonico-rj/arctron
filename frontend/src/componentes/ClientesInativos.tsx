@@ -3,6 +3,7 @@ import { useClientesInativos } from '../api/consultas'
 import type { FaixaInatividade } from '../api/tipos'
 import { formatarData, formatarInteiro, formatarMoeda, formatarPercentual } from '../formatacao'
 import { EstadoCarregamento } from './EstadoCarregamento'
+import { Paginacao } from './Paginacao'
 import './ClientesInativos.css'
 
 /** Cor de status por faixa, do verde (comprou há pouco) ao vermelho (há mais de 90 dias) */
@@ -143,24 +144,12 @@ export function ClientesInativos({ uf, busca }: { uf: string; busca: string }) {
             </div>
           )}
 
-          {resposta.meta.last_page > 1 && (
-            <nav className="paginacao" aria-label="Paginação dos clientes sem comprar">
-              <button type="button" className="botao" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>
-                Anterior
-              </button>
-              <span>
-                Página {resposta.meta.current_page} de {resposta.meta.last_page}
-              </span>
-              <button
-                type="button"
-                className="botao"
-                disabled={pagina >= resposta.meta.last_page}
-                onClick={() => setPagina(pagina + 1)}
-              >
-                Próxima
-              </button>
-            </nav>
-          )}
+          <Paginacao
+            pagina={resposta.meta.current_page}
+            totalPaginas={resposta.meta.last_page}
+            aoMudar={setPagina}
+            rotulo="Paginação dos clientes sem comprar"
+          />
         </div>
       )}
     </section>

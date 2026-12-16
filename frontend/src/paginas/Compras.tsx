@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router'
 import { useCompras, type OrdenacaoCompras } from '../api/consultas'
 import { DetalheCompra } from '../componentes/DetalheCompra'
 import { EstadoCarregamento } from '../componentes/EstadoCarregamento'
+import { Paginacao } from '../componentes/Paginacao'
+import { TabelaCompras } from '../componentes/TabelaCompras'
 import { useFiltros } from '../filtros/useFiltros'
-import { formatarCpf, formatarDataHora, formatarDesconto, formatarInteiro, formatarMoeda, temDesconto } from '../formatacao'
+import { formatarInteiro } from '../formatacao'
 import './Compras.css'
 
 type CampoOrdenacao = OrdenacaoCompras['ordenar_por']
@@ -45,21 +47,6 @@ export function Compras() {
 
   const { data: compras, meta } = consulta.data
 
-  const cabecalhoOrdenavel = (campo: CampoOrdenacao, rotulo: string, numerico = false) => {
-    const ativo = ordenacao.ordenar_por === campo
-    const seta = ativo ? (ordenacao.direcao === 'asc' ? '↑' : '↓') : ''
-    return (
-      <th
-        className={numerico ? 'numero' : undefined}
-        aria-sort={ativo ? (ordenacao.direcao === 'asc' ? 'ascending' : 'descending') : 'none'}
-      >
-        <button type="button" className="cabecalho-ordenavel" onClick={() => ordenarPor(campo)}>
-          {rotulo} <span aria-hidden="true">{seta}</span>
-        </button>
-      </th>
-    )
-  }
-
   return (
     <section className={`compras${consulta.isPlaceholderData ? ' atualizando' : ''}`} aria-busy={consulta.isFetching}>
       <header className="compras__cabecalho">
@@ -74,73 +61,20 @@ export function Compras() {
       {meta.total === 0 ? (
         <p className="compras__vazio">Nenhuma compra corresponde aos filtros selecionados.</p>
       ) : (
-        <div className="compras__rolagem">
-          <table className="tabela-compras">
-            <thead>
-              <tr>
-                {cabecalhoOrdenavel('data_compra', 'Data')}
-                {cabecalhoOrdenavel('codigo_referencia', 'Código')}
-                <th>Cliente</th>
-                <th>UF</th>
-                <th>Origem</th>
-                {cabecalhoOrdenavel('valor_total', 'Valor total', true)}
-                <th className="numero">Desconto</th>
-                {cabecalhoOrdenavel('valor_final', 'Valor pago', true)}
-              </tr>
-            </thead>
-            <tbody>
-              {compras.map((compra) => (
-                <tr key={compra.id}>
-                  <td className="numero-esquerda">{formatarDataHora(compra.data_compra)}</td>
-                  <td>
-                    {/* O botão abre o detalhe: acessível por teclado */}
-                    <button type="button" className="link-compra" onClick={() => setCompraAberta(compra.id)}>
-                      {compra.codigo_referencia}
-                    </button>
-                  </td>
-                  <td>
-                    <div>{compra.cliente.nome}</div>
-                    <div className="texto-secundario">{formatarCpf(compra.cliente.cpf)}</div>
-                  </td>
-                  <td>{compra.cliente.uf ?? '—'}</td>
-                  <td>{compra.origem === 'woocommerce' ? 'WooCommerce' : 'API'}</td>
-                  <td className="numero">{formatarMoeda(compra.valor_total)}</td>
-                  <td className={`numero${temDesconto(compra.valor_desconto) ? ' desconto' : ''}`}>
-                    {formatarDesconto(compra.valor_desconto)}
-                  </td>
-                  <td className="numero">
-                    <strong>{formatarMoeda(compra.valor_final)}</strong>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TabelaCompras
+          compras={compras}
+          ordenacao={ordenacao}
+          aoOrdenar={ordenarPor}
+          aoAbrirCompra={setCompraAberta}
+        />
       )}
 
-      {meta.last_page > 1 && (
-        <nav className="paginacao" aria-label="Paginação">
-          <button
-            type="button"
-            className="botao"
-            disabled={pagina <= 1}
-            onClick={() => atualizarUrl({ pagina: String(pagina - 1) })}
-          >
-            Anterior
-          </button>
-          <span>
-            Página {meta.current_page} de {meta.last_page}
-          </span>
-          <button
-            type="button"
-            className="botao"
-            disabled={pagina >= meta.last_page}
-            onClick={() => atualizarUrl({ pagina: String(pagina + 1) })}
-          >
-            Próxima
-          </button>
-        </nav>
-      )}
+      <Paginacao
+        pagina={meta.current_page}
+        totalPaginas={meta.last_page}
+        aoMudar={(nova) => atualizarUrl({ pagina: String(nova) })}
+        rotulo="Paginação das compras"
+      />
 
       <DetalheCompra id={compraAberta} aoFechar={() => setCompraAberta(null)} />
     </section>

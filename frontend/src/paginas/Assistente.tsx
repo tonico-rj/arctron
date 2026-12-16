@@ -1,24 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePerguntarAssistente, useSituacaoAssistente } from '../api/assistente'
-import type { MensagemAssistente, RespostaAssistente } from '../api/tipos'
-import { TextoFormatado } from '../componentes/TextoFormatado'
+import { FormularioPergunta } from '../componentes/FormularioPergunta'
+import { MensagemConversa, type Mensagem } from '../componentes/MensagemConversa'
+import { SugestoesPerguntas } from '../componentes/SugestoesPerguntas'
 import './Assistente.css'
 import { SUGESTOES } from './sugestoesAssistente'
 
-const TAMANHO_MAXIMO = 500
 /** Mensagens anteriores enviadas como contexto (a API aceita até 20) */
 const MENSAGENS_DE_CONTEXTO = 10
 const CHAVE_SESSAO = 'arctron:conversa-assistente'
-
-const NOMES_FERRAMENTAS: Record<string, string> = {
-  consultar_indicadores: 'indicadores',
-  buscar_compras: 'busca de compras',
-  clientes_sem_comprar: 'clientes sem comprar',
-}
-
-interface Mensagem extends MensagemAssistente {
-  ferramentas?: RespostaAssistente['ferramentas_usadas']
-}
 
 /** Conversa guardada na aba do navegador: trocar de aba no painel não a apaga */
 function conversaSalva(): Mensagem[] {
@@ -68,19 +58,6 @@ export function Assistente() {
     )
   }
 
-  function aoEnviar(evento: FormEvent) {
-    evento.preventDefault()
-    enviar(texto)
-  }
-
-  // Enter envia; Shift+Enter quebra a linha
-  function aoTeclar(evento: KeyboardEvent<HTMLTextAreaElement>) {
-    if (evento.key === 'Enter' && !evento.shiftKey) {
-      evento.preventDefault()
-      enviar(texto)
-    }
-  }
-
   function novaConversa() {
     perguntar.reset()
     setMensagens([])
@@ -114,31 +91,11 @@ export function Assistente() {
 
       <div className="assistente__conversa" aria-live="polite">
         {mensagens.length === 0 && (
-          <div className="assistente__sugestoes">
-            <p className="texto-secundario">Experimente perguntar:</p>
-            <ul>
-              {SUGESTOES.map((sugestao) => (
-                <li key={sugestao}>
-                  <button type="button" onClick={() => enviar(sugestao)} disabled={!configurado || perguntar.isPending}>
-                    {sugestao}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <SugestoesPerguntas sugestoes={SUGESTOES} aoEscolher={enviar} desabilitado={!configurado || perguntar.isPending} />
         )}
 
         {mensagens.map((mensagem, i) => (
-          <article key={i} className={`assistente__mensagem assistente__mensagem--${mensagem.papel}`}>
-            <h3 className="visualmente-oculto">{mensagem.papel === 'usuario' ? 'Você' : 'Assistente'}</h3>
-            {mensagem.papel === 'usuario' ? <p>{mensagem.texto}</p> : <TextoFormatado texto={mensagem.texto} />}
-            {mensagem.ferramentas && mensagem.ferramentas.length > 0 && (
-              <p className="assistente__fontes">
-                Consultou:{' '}
-                {[...new Set(mensagem.ferramentas.map((f) => NOMES_FERRAMENTAS[f.nome] ?? f.nome))].join(', ')}
-              </p>
-            )}
-          </article>
+          <MensagemConversa key={i} mensagem={mensagem} />
         ))}
 
         {perguntar.isPending && (
@@ -155,29 +112,13 @@ export function Assistente() {
         </p>
       )}
 
-      <form className="assistente__formulario" onSubmit={aoEnviar}>
-        <label htmlFor="pergunta" className="visualmente-oculto">
-          Sua pergunta
-        </label>
-        <textarea
-          id="pergunta"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          onKeyDown={aoTeclar}
-          maxLength={TAMANHO_MAXIMO}
-          rows={2}
-          placeholder="Ex.: Qual o ticket médio de dezembro?"
-          disabled={!configurado}
-        />
-        <div className="assistente__acoes">
-          <span className="texto-secundario">
-            {texto.length}/{TAMANHO_MAXIMO}
-          </span>
-          <button type="submit" className="botao assistente__enviar" disabled={!configurado || perguntar.isPending || texto.trim().length < 3}>
-            Enviar
-          </button>
-        </div>
-      </form>
+      <FormularioPergunta
+        texto={texto}
+        aoMudar={setTexto}
+        aoEnviar={enviar}
+        desabilitado={!configurado}
+        enviando={perguntar.isPending}
+      />
     </section>
   )
 }

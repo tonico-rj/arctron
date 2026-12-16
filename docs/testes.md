@@ -1,6 +1,6 @@
 # Testes automatizados
 
-O que cada teste do projeto verifica. São **171 testes no backend** (PHPUnit) e **52 no
+O que cada teste do projeto verifica. São **171 testes no backend** (PHPUnit) e **62 no
 frontend** (Vitest e Testing Library). Os nomes abaixo vêm das próprias suítes, e os
 números batem com a saída de `php artisan test` e `npm test`.
 
@@ -201,7 +201,7 @@ Swagger gerado do código não fica desatualizado.
 - **Dinheiro (3):** converte para centavos sem erro de `float`, converte de centavos para
   decimal e formata em reais.
 
-## Frontend: 52 testes
+## Frontend: 62 testes
 
 Ficam ao lado de cada arquivo, em `frontend/src/**/*.test.ts(x)`.
 
@@ -213,6 +213,10 @@ Ficam ao lado de cada arquivo, em `frontend/src/**/*.test.ts(x)`.
 | `paginas/Assistente.test.tsx` | 4 | Envia a pergunta com o histórico e mostra a resposta formatada; pergunta pela sugestão e limpa com "Nova conversa"; mostra o erro da API e devolve a pergunta para a caixa de texto; avisa quando não está configurado e bloqueia o envio |
 | `paginas/rankings.test.ts` | 2 | Monta o ranking de clientes com cidade e UF como complemento; usa o valor bruto no ranking de produtos e flexiona o plural |
 | `componentes/CartaoRanking.test.tsx` | 4 | Mostra os 5 maiores e expande para todos; mantém a quantidade de linhas ao alternar para a tabela; não exibe o botão quando já cabem todos; mostra "Ver lista completa" só quando há para onde ir |
+| `componentes/TabelaCompras.test.tsx` | 2 | Marca a coluna que ordena (`aria-sort`) e avisa qual coluna foi clicada; abre o detalhe pelo código e mostra o desconto negativo |
+| `componentes/Paginacao.test.tsx` | 3 | Bloqueia "Anterior" na primeira página e avança; bloqueia "Próxima" na última; não aparece com uma página só |
+| `componentes/FormularioPergunta.test.tsx` | 3 | Envia com Enter e quebra a linha com Shift+Enter; conta os caracteres e só libera o envio a partir de 3; bloqueia tudo quando o assistente não está configurado |
+| `componentes/MensagemConversa.test.tsx` | 2 | Lista as consultas usadas pela IA, sem repetir; mostra a pergunta da pessoa como texto puro |
 | `componentes/RankingBarras.test.tsx` | 2 | Desenha barras proporcionais ao maior valor; mostra os detalhes ao focar a linha pelo teclado |
 | `componentes/ClientesInativos.test.tsx` | 4 | Mostra as quatro faixas com quantidade e percentual; lista os clientes com a última compra e os dias sem comprar; filtra pela faixa escolhida e repassa o estado do painel; avisa quando não há clientes |
 | `componentes/TextoFormatado.test.tsx` | 2 | Monta parágrafos, listas e negrito; **não interpreta HTML vindo da IA** |
