@@ -9,6 +9,27 @@ que responde perguntas sobre as vendas.
 
 ![Painel de compras](docs/imagens/painel.png)
 
+## Para o avaliador: 5 minutos
+
+1. **Subir o ambiente** (só precisa de Docker; a primeira vez leva alguns minutos):
+   ```sh
+   docker compose up -d --build
+   docker compose exec api php artisan migrate:fresh --seed   # 50 compras de exemplo
+   ```
+2. **Abrir o painel** em http://localhost:5173: indicadores, mapa por estado, rankings com
+   a lista completa, listagem de compras com filtros, clientes sem comprar e o assistente de IA.
+3. **Registrar uma compra pelo Swagger** em http://localhost:8000/docs/api. O token sai de
+   `docker compose exec api php artisan api:gerar-token avaliacao`; envie duas vezes o mesmo
+   código para ver o `201` e depois o `200` com `"duplicada": true`. O e-mail de confirmação
+   chega pela fila em http://localhost:8025.
+4. **Ver como cada diferencial foi atendido**, com o link para o código, em
+   [docs/diferenciais.md](docs/diferenciais.md). O que cada um dos testes verifica está em
+   [docs/testes.md](docs/testes.md).
+5. **Ler as duas decisões centrais:** [dinheiro](docs/decisoes/002-valores-monetarios.md)
+   (`DECIMAL`, valores sempre positivos e colunas geradas pelo banco) e
+   [registro idempotente](docs/decisoes/005-registro-idempotente.md) (o reenvio não duplica,
+   nem quando duas requisições iguais chegam juntas).
+
 **Destaques**
 
 - **Compras idempotentes:** o reenvio do mesmo código de referência é ignorado
