@@ -136,6 +136,7 @@ services:
     environment:
       URL_PAINEL: http://frontend:5173
       URL_API: http://nginx
+      PORTA_WOOCOMMERCE: ${PORTA_WOOCOMMERCE:-8081}
       DB_HOST: mysql
       DB_DATABASE: ${DB_DATABASE:-arctron}
       DB_USERNAME: ${DB_USERNAME:-arctron}

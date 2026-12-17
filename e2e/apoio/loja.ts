@@ -1,12 +1,13 @@
 import net from 'node:net'
 
 /**
- * A loja gera links para http://localhost:8081 (o endereço que a pessoa usa no
- * navegador). Dentro do container do teste, "localhost:8081" não existe: este
- * encaminhamento repassa a porta para o serviço "woocommerce", e o navegador
- * do teste vê a loja como alguém de fora veria.
+ * A loja gera links para http://localhost:<PORTA_WOOCOMMERCE> (o endereço que a
+ * pessoa usa no navegador). Dentro do container do teste, essa porta não existe:
+ * este encaminhamento a repassa para o serviço "woocommerce", e o navegador do
+ * teste vê a loja como alguém de fora veria.
  */
-export const URL_LOJA = 'http://localhost:8081'
+const PORTA_LOJA = Number(process.env.PORTA_WOOCOMMERCE ?? 8081)
+export const URL_LOJA = `http://localhost:${PORTA_LOJA}`
 const HOST_LOJA = process.env.HOST_LOJA ?? 'woocommerce'
 
 export function encaminharLoja(): net.Server {
@@ -18,7 +19,7 @@ export function encaminharLoja(): net.Server {
       entrada.on('error', () => saida.destroy())
       saida.on('error', () => entrada.destroy())
     })
-    .listen(8081)
+    .listen(PORTA_LOJA)
 }
 
 /** A loja só sobe com o perfil "woocommerce"; sem ela, o teste da jornada é pulado */
