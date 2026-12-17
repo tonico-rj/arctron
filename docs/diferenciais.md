@@ -21,9 +21,10 @@ caminho do código para conferir. Quando um item é atendido só em parte, isso 
   WooCommerce e assistente de IA. Veja [backend/tests](../backend/tests).
 - **Frontend:** 62 testes (Vitest e Testing Library) para páginas, filtros, gráficos e
   formatação. Ficam ao lado de cada arquivo, em `frontend/src/**/*.test.tsx`.
-- **Ponta a ponta:** 3 testes com o Playwright registram uma compra pela API e a
-  conferem na listagem e no painel, no navegador, contra o ambiente em Docker. Rodam
-  também no CI. Veja a [decisão 016](decisoes/016-testes-ponta-a-ponta.md).
+- **Ponta a ponta:** 4 testes com o Playwright, no navegador, contra o ambiente em
+  Docker. Três registram uma compra pela API e a conferem na listagem e no painel, e
+  rodam também no CI. O quarto faz a jornada completa: venda na loja WooCommerce,
+  Clientes, Compras e a pergunta ao assistente de IA, salvando uma tela por passo. Veja a [decisão 016](decisoes/016-testes-ponta-a-ponta.md).
 - **Por que MySQL nos testes:** SQLite não se comporta igual nas colunas geradas e nas
   `CHECK`. Veja a [decisão 004](decisoes/004-testes-em-mysql.md).
 

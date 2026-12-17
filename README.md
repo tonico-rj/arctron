@@ -510,8 +510,9 @@ docker compose down -v              # para e APAGA os dados (banco e fila)
 O backend tem testes de feature (API, regras do banco, integração, assistente com o
 Gemini simulado) e unitários, que rodam num MySQL separado (`arctron_teste`); o
 frontend usa Vitest com Testing Library. Na revisão final são 186 testes no
-backend e 62 no frontend, mais 3 de ponta a ponta com o Playwright, que registram
-uma compra pela API e a conferem no painel, no navegador. O que cada um verifica
+backend e 62 no frontend, mais 4 de ponta a ponta com o Playwright: três registram
+uma compra pela API e a conferem no painel, no navegador, e um faz a jornada completa
+(venda na loja, Clientes, Compras e assistente de IA), salvando as telas. O que cada um verifica
 está em [docs/testes.md](docs/testes.md).
 
 A cada push (o resultado aparece no pull request), o GitHub Actions roda
@@ -532,6 +533,28 @@ docker compose exec api php artisan test
 docker compose exec frontend sh -c "npm run build && npm run lint && npm test"
 docker compose --profile e2e run --rm e2e
 ```
+
+### Testes de ponta a ponta e jornada completa
+
+Os testes de ponta a ponta rodam com o ambiente no ar. A jornada completa (venda na
+loja, Clientes, Compras e assistente) só roda com a **loja WooCommerce no ar**; sem ela,
+é pulada com um aviso. O passo do assistente precisa da chave do Gemini em `backend/.env`.
+
+```sh
+docker compose up -d
+docker compose --profile woocommerce up -d     # na 1ª vez, espere "Loja pronta" em docker compose logs -f woocommerce-cli
+docker compose --profile e2e run --rm e2e      # esperado: 4 passed (3 passed, 1 skipped sem a loja)
+```
+
+O fim da execução mostra como abrir o resultado:
+
+- **Relatório HTML:** `start e2e\relatorio\index.html` no Windows (`open` no macOS,
+  `xdg-open` no Linux), com cada passo e as telas anexadas.
+- **Telas da jornada:** a pasta `e2e/capturas`, de `01-loja-checkout.png` a `05-assistente.png`.
+
+A primeira execução baixa a imagem do Playwright (cerca de 2,6 GB). Os testes apagam no
+fim as compras que registraram. Detalhes em
+[docs/testes.md](docs/testes.md#ponta-a-ponta-4-testes).
 
 ## Limitações conhecidas e próximos passos
 
